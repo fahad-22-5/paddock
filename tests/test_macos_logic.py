@@ -146,7 +146,8 @@ def test_media_module_state():
             self.last = (what, value)
 
     m = media.MediaModule(ctx())
-    m.players, m.selected, m._art_key, m._current = [FakePlayer()], None, None, None
+    m.players, m.selected, m._current = [FakePlayer()], None, None
+    m._art = media.album_art.ArtTracker()
     m._kick = asyncio.Event()
     state = asyncio.run(m._sample())
     assert state["active"] and state["app_name"] == "Music" and state["position"] == 100.0  # clamped to duration

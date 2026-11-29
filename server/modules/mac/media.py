@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import datetime as dt
+import hashlib
 import json
 import os
 import shutil
@@ -152,7 +153,7 @@ class MediaModule(Module):
             self.log.info("Now playing via AppleScript (Spotify, Music). For all apps: brew install media-control")
         self.selected: str | None = None
         self._current = None
-        self._art_key = None
+        self._art = album_art.ArtTracker()
         self._kick = asyncio.Event()
         self.spawn(self._loop())
 
@@ -164,7 +165,7 @@ class MediaModule(Module):
         while True:
             if not (self.hub.subscribers("media") or self.hub.subscribers("media_art")):
                 await self.hub.wait_for_subscribers("media")
-                last, self._art_key = None, None
+                last, self._art = None, album_art.ArtTracker()
             try:
                 state = await asyncio.wait_for(self._sample(), 8)
                 if state != last:
@@ -198,8 +199,8 @@ class MediaModule(Module):
             or next(iter(readings.values()), None)
         if not pick:
             self._current = None
-            if self._art_key is not None:
-                self._art_key = None
+            if self._art.key is not None:
+                self._art = album_art.ArtTracker()
                 self.hub.publish("media_art", {"key": None, "src": None})
             return {"active": False, "sessions": listing}
         p, s = pick
@@ -218,11 +219,19 @@ class MediaModule(Module):
         }
 
     async def _update_art(self, key, s) -> None:
-        if key == self._art_key:
+        """Called every sample; re-checks the picture for a few seconds after a track
+        change, since players may swap it in after the title (see ArtTracker)."""
+        now = time.monotonic()
+        if not self._art.needs_check(key, now):
             return
-        self._art_key = key
-        art_id = f"{hash(key) & 0xFFFFFFFF:x}"
         raw = s.get("art_data")
+        if raw:
+            ident = hashlib.sha1(raw).hexdigest()
+        else:
+            ident = s.get("art_url") or album_art.ArtTracker.NONE
+        if not self._art.accept(ident, now):
+            return
+        art_id = f"{hash((key, ident)) & 0xFFFFFFFF:x}"
         if raw is None and s.get("art_url"):
             try:
                 raw = await asyncio.to_thread(lambda: urllib.request.urlopen(
@@ -234,9 +243,9 @@ class MediaModule(Module):
         online = (self.config.get("media") or {}).get("online_art", True)
         _, title, artist, album = key
         if online and title and (prepared is None or album_art.is_small(prepared[0])):
-            self.spawn(self._upgrade_art(key, art_id, title, artist, album, prepared[0] if prepared else None))
+            self.spawn(self._upgrade_art(key, ident, art_id, title, artist, album, prepared[0] if prepared else None))
 
-    async def _upgrade_art(self, key, art_id, title, artist, album, thumb) -> None:
+    async def _upgrade_art(self, key, ident, art_id, title, artist, album, thumb) -> None:
         try:
             if thumb is not None:
                 src = await asyncio.to_thread(album_art.find_hires, title, artist, album, thumb)
@@ -244,7 +253,7 @@ class MediaModule(Module):
                 src = await asyncio.to_thread(album_art.find_by_name, title, artist, album)
         except Exception:
             return
-        if src and key == self._art_key:
+        if src and self._art.current(key, ident):
             self.hub.publish("media_art", {"key": art_id, "src": src, "hires": True})
 
     # ---- controls ------------------------------------------------------
@@ -282,6 +291,6 @@ class MediaModule(Module):
     async def select(self, args, client):
         sid = args.get("id")
         self.selected = sid if isinstance(sid, str) and sid else None
-        self._art_key = None
+        self._art = album_art.ArtTracker()
         self._kick.set()
         return True

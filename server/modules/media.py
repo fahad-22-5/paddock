@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import datetime as dt
+import hashlib
 import time
 
 from . import album_art
@@ -91,7 +92,7 @@ class MediaModule(Module):
     async def start(self) -> None:
         self.manager = None
         self.selected: str | None = None
-        self._art_key = None
+        self._art = album_art.ArtTracker()
         self._kick = asyncio.Event()
         if MediaManager is None:
             self.log.warning("WinRT media controls unavailable; media widget disabled")
@@ -120,7 +121,7 @@ class MediaModule(Module):
             if not (self.hub.subscribers("media") or self.hub.subscribers("media_art")):
                 await self.hub.wait_for_subscribers("media")
                 last = None
-                self._art_key = None
+                self._art = album_art.ArtTracker()  # resend the cover to new viewers
             try:
                 state = await self._sample()
                 if state != last:
@@ -145,8 +146,8 @@ class MediaModule(Module):
         await self._learn_names([s.source_app_user_model_id for s in sessions])
         listing = [{"id": s.source_app_user_model_id, "name": app_name(s.source_app_user_model_id)} for s in sessions]
         if session is None:
-            if self._art_key is not None:
-                self._art_key = None
+            if self._art.key is not None:
+                self._art = album_art.ArtTracker()
                 self.hub.publish("media_art", {"key": None, "src": None})
             return {"active": False, "sessions": listing}
 
@@ -185,7 +186,7 @@ class MediaModule(Module):
                 "prev": bool(controls.is_previous_enabled),
                 "seek": bool(controls.is_playback_position_enabled) and duration > 0,
             },
-            "art_key": f"{hash(self._art_key) & 0xFFFFFFFF:x}" if self._art_key else None,
+            "art_key": f"{hash(self._art.key) & 0xFFFFFFFF:x}" if self._art.key else None,
             "sessions": listing,
         }
 
@@ -200,36 +201,45 @@ class MediaModule(Module):
         except Exception as e:
             self.log.debug("Couldn't read Start menu app names: %s", e)
 
+    async def _read_thumbnail(self, thumb) -> bytes | None:
+        if thumb is None:
+            return None
+        try:
+            stream = await _winrt(thumb.open_read_async())
+            size = int(stream.size)
+            if 0 < size < 20_000_000:
+                return bytes(await _winrt(stream.read_async(Buffer(size), size, InputStreamOptions.READ_AHEAD)))
+        except Exception as e:
+            self.log.debug("No album art: %s", e)
+        return None
+
     async def _update_art(self, key, thumb) -> None:
-        if key == self._art_key:
+        """Called every sample. After a track change the picture is re-read for a few
+        seconds, because apps often swap it in after the title (see ArtTracker)."""
+        now = time.monotonic()
+        if not self._art.needs_check(key, now):
             return
-        self._art_key = key
-        art_id = f"{hash(key) & 0xFFFFFFFF:x}"
-        prepared = None
-        if thumb is not None:
-            try:
-                stream = await _winrt(thumb.open_read_async())
-                size = int(stream.size)
-                if 0 < size < 20_000_000:
-                    buf = await _winrt(stream.read_async(Buffer(size), size, InputStreamOptions.READ_AHEAD))
-                    prepared = await asyncio.to_thread(album_art.prepare_thumbnail, bytes(buf))
-            except Exception as e:
-                self.log.debug("No album art: %s", e)
+        raw = await self._read_thumbnail(thumb)
+        ident = hashlib.sha1(raw).hexdigest() if raw else album_art.ArtTracker.NONE
+        if not self._art.accept(ident, now):
+            return
+        art_id = f"{hash((key, ident)) & 0xFFFFFFFF:x}"
+        prepared = await asyncio.to_thread(album_art.prepare_thumbnail, raw) if raw else None
         # Show Windows' thumbnail right away…
         self.hub.publish("media_art", {"key": art_id, "src": prepared[1] if prepared else None})
         # …then swap in a sharp cover if the thumbnail is small and online lookup is on.
         _, title, artist, album = key
         online = (self.config.get("media") or {}).get("online_art", True) if self.config else False
         if prepared and online and title and album_art.is_small(prepared[0]):
-            self.spawn(self._upgrade_art(key, art_id, title, artist, album, prepared[0]))
+            self.spawn(self._upgrade_art(key, ident, art_id, title, artist, album, prepared[0]))
 
-    async def _upgrade_art(self, key, art_id, title, artist, album, thumb) -> None:
+    async def _upgrade_art(self, key, ident, art_id, title, artist, album, thumb) -> None:
         try:
             src = await asyncio.to_thread(album_art.find_hires, title, artist, album, thumb)
         except Exception as e:
             self.log.debug("Hi-res art lookup failed: %s", e)
             return
-        if src and key == self._art_key:  # still the same song
+        if src and self._art.current(key, ident):  # still the same song and picture
             self.hub.publish("media_art", {"key": art_id, "src": src, "hires": True})
 
     # ---- controls ------------------------------------------------------
@@ -278,6 +288,6 @@ class MediaModule(Module):
         """Follow a specific app instead of whatever Windows considers current (None = auto)."""
         sid = args.get("id")
         self.selected = sid if isinstance(sid, str) and sid else None
-        self._art_key = None
+        self._art = album_art.ArtTracker()
         self._kick.set()
         return True

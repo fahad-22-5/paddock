@@ -154,3 +154,52 @@ def find_by_name(title: str, artist: str, album: str = "") -> str | None:
     while len(_cache) > 60:
         _cache.popitem(last=False)
     return to_data_url(Image.open(io.BytesIO(found))) if found else None
+
+
+class ArtTracker:
+    """Decides when to (re)read and publish a track's cover.
+
+    Music apps often report the new song's title a moment before they swap the
+    thumbnail, so reading the picture once on a title change shows the previous song's
+    cover (the "one song behind" bug). Instead, keep checking for a few seconds after
+    each track change, and don't show the previous track's picture for a new track
+    unless it's from the same album (same cover is legitimate) or it never changes.
+
+    `ident` identifies a picture (a hash of its bytes, or its URL); "none" means the
+    player has no picture for this track.
+    """
+
+    SETTLE_SECONDS = 10.0
+    NONE = "none"
+
+    def __init__(self) -> None:
+        self.key = None  # (app, title, artist, album)
+        self.ident = None  # picture shown for this track (None = nothing decided yet)
+        self.prev_ident = None
+        self.prev_album = None
+        self.until = 0.0
+
+    def needs_check(self, key, now: float) -> bool:
+        """True if the picture should be read now (new track, or still settling)."""
+        if key != self.key:
+            self.prev_ident, self.prev_album = self.ident, (self.key[-1] if self.key else None)
+            self.key, self.ident, self.until = key, None, now + self.SETTLE_SECONDS
+            return True
+        return self.ident is None or now < self.until
+
+    def accept(self, ident: str, now: float) -> bool:
+        """True if `ident` should be shown now for the current track."""
+        if ident == self.ident:
+            return False
+        settling = now < self.until
+        had_art = self.prev_ident not in (None, self.NONE)
+        if settling and ident == self.NONE and had_art:
+            return False  # the new picture usually arrives a moment later
+        if settling and ident == self.prev_ident and ident != self.NONE and self.key[-1] != self.prev_album:
+            return False  # still the previous song's cover
+        self.ident = ident
+        return True
+
+    def current(self, key, ident) -> bool:
+        """Is (key, ident) still what's on screen? (for late hi-res upgrades)"""
+        return key == self.key and ident == self.ident

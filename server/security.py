@@ -17,6 +17,7 @@ import time
 from dataclasses import dataclass
 from typing import Callable
 
+from . import themes
 from .paths import DEVICES_PATH
 
 log = logging.getLogger("paddock.security")
@@ -46,9 +47,11 @@ class Device:
     token_hash: str
     created: float
     last_seen: float
+    theme: str = themes.DEFAULT
 
     def public(self) -> dict:
-        return {"id": self.id, "name": self.name, "created": self.created, "last_seen": self.last_seen}
+        return {"id": self.id, "name": self.name, "created": self.created, "last_seen": self.last_seen,
+                "theme": themes.clean(self.theme)}
 
 
 class DeviceStore:
@@ -56,10 +59,12 @@ class DeviceStore:
         self._lock = threading.Lock()
         self._devices: dict[str, Device] = {}
         self._revoke_listeners: list[Callable[[str], None]] = []
+        self._change_listeners: list[Callable[[Device], None]] = []
         if DEVICES_PATH.exists():
             try:
                 for d in json.loads(DEVICES_PATH.read_text("utf-8")):
-                    self._devices[d["id"]] = Device(**d)
+                    known = {k: d[k] for k in Device.__dataclass_fields__ if k in d}
+                    self._devices[d["id"]] = Device(**known)
             except (ValueError, KeyError, TypeError) as e:
                 log.error("devices.json is unreadable (%s); all devices must pair again", e)
             self._dedupe_names()
@@ -110,7 +115,8 @@ class DeviceStore:
                 raise NameTaken(name)
             old = self._devices.pop(replaces, None) if replaces else None
             dev = Device(id=secrets.token_hex(6), name=name, token_hash=_hash(token),
-                         created=old.created if old else now, last_seen=now)
+                         created=old.created if old else now, last_seen=now,
+                         theme=old.theme if old else themes.DEFAULT)  # re-pairing keeps the theme
             self._devices[dev.id] = dev
             self._save()
         if old:
@@ -128,7 +134,28 @@ class DeviceStore:
                 raise NameTaken(name)
             dev.name = name
             self._save()
+        self._changed(dev)
         return dev
+
+    def set_theme(self, device_id: str, theme: str) -> Device:
+        if theme not in themes.THEMES:
+            raise ValueError(theme)
+        with self._lock:
+            dev = self._devices.get(device_id)
+            if dev is None:
+                raise KeyError(device_id)
+            dev.theme = theme
+            self._save()
+        self._changed(dev)
+        return dev
+
+    def _changed(self, dev: Device) -> None:
+        for fn in self._change_listeners:
+            fn(dev)
+
+    def on_change(self, fn: Callable[[Device], None]) -> None:
+        """fn(device) after a device's name or theme changed."""
+        self._change_listeners.append(fn)
 
     def verify(self, token: object) -> Device | None:
         if not isinstance(token, str) or not (20 <= len(token) <= 200):

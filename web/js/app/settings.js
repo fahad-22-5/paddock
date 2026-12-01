@@ -3,6 +3,7 @@ import { h, icon, onTap } from '../core/dom.js';
 import { confirmDialog, sheet, toast, toastError } from '../core/ui.js';
 import { setKeepAwake, wakeLockActive, wakeLockSupported, wakeLockWanted, onWakeLockChange } from '../core/wakelock.js';
 import { setToken, startRepair } from './pairing.js';
+import { THEME_NAMES, accentNote, currentTheme } from '../core/theme.js';
 
 const SWATCHES = ['#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#ac8e68', '#8e8e93'];
 
@@ -32,6 +33,9 @@ export function openSettings(shell) {
     };
     drawSwatches();
     body.append(h('div', { class: 'section-label' }, 'Accent colour'), sw);
+    if (accentNote(currentTheme())) {
+      body.append(h('small', { class: 'muted', style: { marginTop: '-8px' } }, accentNote(currentTheme())));
+    }
 
     // --- display
     const awake = h('input', { type: 'checkbox', class: 'switch', checked: wakeLockWanted() });
@@ -45,7 +49,11 @@ export function openSettings(shell) {
     cleanups.push(onWakeLockChange(drawAwake));
     awake.addEventListener('change', () => setKeepAwake(awake.checked));
     body.append(h('div', { class: 'section-label' }, 'Display'),
-      h('div', { class: 'list' }, h('label', { class: 'list-row' }, icon('sun'), h('div', { class: 'grow' }, 'Keep screen on', awakeNote), awake)));
+      h('div', { class: 'list' },
+        h('div', { class: 'list-row' }, icon('settings'),
+          h('div', { class: 'grow' }, `Theme: ${THEME_NAMES[currentTheme()] || 'Classic'}`,
+            h('small', null, 'Each device can have its own. Change it in the PC console under Devices.'))),
+        h('label', { class: 'list-row' }, icon('sun'), h('div', { class: 'grow' }, 'Keep screen on', awakeNote), awake)));
 
     // --- weather
     const w = shell.config.weather || {};

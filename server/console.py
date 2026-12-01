@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 
-from . import __version__, autostart, certs
+from . import __version__, autostart, certs, themes
 from .platform import IS_MAC, NAME as PLATFORM, WORDS, open_path
 from .modules.actions import icon_source
 from .modules.base import ActionError
@@ -302,6 +302,7 @@ def create_console_router(dock: "PadDock") -> APIRouter:
             "host": s["host"], "version": __version__, "started": dock.started,
             "autostart": autostart.is_enabled(),
             "cert_legacy": bool(s["https"]) and certs.legacy_ca(),
+            "themes": themes.listing(),
             "platform": PLATFORM, "words": WORDS,
             "config_path": str(CONFIG_PATH), "data_dir": str(DATA_DIR),
         }
@@ -424,6 +425,10 @@ def create_console_router(dock: "PadDock") -> APIRouter:
             if body["units"] not in ("celsius", "fahrenheit"):
                 raise HTTPException(400, "Bad units.")
             dock.config.update(lambda d: d.setdefault("weather", {}).__setitem__("units", body["units"]))
+        if "console_theme" in body:
+            if body["console_theme"] not in themes.THEMES:
+                raise HTTPException(400, "Unknown theme.")
+            dock.config.update(lambda d: d.setdefault("appearance", {}).__setitem__("console_theme", body["console_theme"]))
         if "online_art" in body:
             dock.config.update(lambda d: d.setdefault("media", {}).__setitem__("online_art", bool(body["online_art"])))
         if "weather_enabled" in body:
@@ -486,6 +491,17 @@ def create_console_router(dock: "PadDock") -> APIRouter:
             raise HTTPException(404, "No such device.")
         except NameTaken as e:
             raise HTTPException(409, f"Another device is already called “{e}”.")
+        return dev.public()
+
+    @r.post("/devices/{dev_id}/theme")
+    async def set_device_theme(dev_id: str, body: dict):
+        theme = body.get("theme")
+        if theme not in themes.THEMES:
+            raise HTTPException(400, "Unknown theme.")
+        try:
+            dev = dock.devices.set_theme(dev_id, theme)
+        except KeyError:
+            raise HTTPException(404, "No such device.")
         return dev.public()
 
     @r.post("/pairing/rotate")

@@ -130,6 +130,11 @@ export class Connection extends EventTarget {
         msg.ok ? p.resolve(msg.data) : p.reject(new Error(msg.error || 'Failed'));
         break;
       }
+      case 'device':
+        // The PC console renamed this device or changed its theme.
+        this.device = msg.device;
+        this.dispatchEvent(new CustomEvent('device', { detail: msg.device }));
+        break;
       case 'auth_failed':
         this._setState('unauthorized');
         break;

@@ -26,6 +26,11 @@ export default {
       return b;
     }), h('label', { class: 'swatch swatch-custom', title: 'Custom', 'aria-pressed': String(!SWATCHES.includes(accent)) }, custom));
 
+    // The console's own theme (each device picks its own under Devices)
+    const consoleTheme = h('select', { 'aria-label': 'Console theme' },
+      (data.themes || []).map((t) => h('option', { value: t.id, selected: (c.appearance?.console_theme || 'classic') === t.id }, t.name)));
+    consoleTheme.onchange = () => set({ console_theme: consoleTheme.value });
+
     // Weather
     const w = c.weather || {};
     const city = h('input', { class: 'field', placeholder: 'City, e.g. Mumbai', value: w.name || '' });
@@ -81,7 +86,9 @@ export default {
     main.append(
       head('Settings', null),
       h('div', { class: 'c-cards' },
-        card('Appearance', 'sun', swatches, h('div', { class: 'c-muted' }, 'The accent colour of the dock app and this console.')),
+        card('Appearance', 'sun', swatches, h('div', { class: 'c-muted' }, 'The accent colour of the dock app and this console. Night Shift and Windows 11 keep their own colour unless you pick one here; Phosphor always uses its own.'),
+          h('label', { class: 'c-row' }, h('div', { class: 'c-grow' }, h('b', null, 'Console theme'),
+            h('div', { class: 'c-muted' }, 'For this console. Each device has its own theme under Devices.')), consoleTheme)),
         card('Weather (Open-Meteo)', 'sun',
           h('div', { class: 'c-row' }, h('div', { class: 'c-grow' }, city), h('button', { class: 'btn primary', onclick: setCity }, 'Set')),
           h('div', { class: 'c-row' }, units, h('div', { class: 'c-grow' }), h('label', { class: 'c-row' }, 'Show weather', wxOn)),

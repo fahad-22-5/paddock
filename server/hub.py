@@ -76,6 +76,12 @@ class Hub:
         self.clients.discard(client)
         client.closed = True
 
+    def send_device(self, device_id: str, msg: dict) -> None:
+        """Send a message to every socket of one device."""
+        for c in list(self.clients):
+            if c.device.id == device_id:
+                c.send(msg)
+
     def drop_device(self, device_id: str) -> None:
         """Disconnect every socket of a revoked device."""
         for c in list(self.clients):

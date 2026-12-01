@@ -1,6 +1,7 @@
 // PadDock console: manage shortcuts, pages, devices and settings from the PC.
 import { h, icon } from '/ui/js/core/dom.js';
 import { toastError } from '/ui/js/core/ui.js';
+import { accentFor, setAccent, setThemeAttr } from '/ui/js/core/theme.js';
 import { api, consoleKey, startPolling, store } from './api.js';
 import overview from './sections/overview.js';
 import shortcuts from './sections/shortcuts.js';
@@ -53,7 +54,10 @@ function updateCounts() {
     const c = b.querySelector('.count');
     if (c) c.textContent = counts[id] ?? '';
   }
-  document.documentElement.style.setProperty('--accent', d.config.appearance?.accent || '#0a84ff');
+  // The console's own theme; Night Shift keeps its signal red unless a colour was picked.
+  const root = document.documentElement;
+  const theme = setThemeAttr(root, d.config.appearance?.console_theme || 'classic');
+  setAccent(root, accentFor(theme, d.config.appearance?.accent));
 }
 
 function noKey(message) {

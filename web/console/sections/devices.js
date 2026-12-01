@@ -20,6 +20,19 @@ export default {
       if (!name || name === d.name) return;
       try { await api('POST', `/devices/${encodeURIComponent(d.id)}/rename`, { name }); toast('Renamed.'); await store.load(); } catch (e) { toastError(e); }
     };
+    const themes = data.themes || [{ id: 'classic', name: 'Classic' }];
+    const themePicker = (d) => {
+      const sel = h('select', { 'aria-label': `Theme for ${d.name}` },
+        themes.map((t) => h('option', { value: t.id, selected: (d.theme || 'classic') === t.id }, t.name)));
+      sel.onchange = async () => {
+        try {
+          await api('POST', `/devices/${encodeURIComponent(d.id)}/theme`, { theme: sel.value });
+          toast(online.has(d.id) ? `${d.name} switched to ${sel.selectedOptions[0].text}.` : `${d.name} gets ${sel.selectedOptions[0].text} when it connects.`);
+          await store.load();
+        } catch (e) { toastError(e); }
+      };
+      return sel;
+    };
     const removeAll = h('button', { class: 'btn danger' }, icon('trash'), 'Remove all devices');
     removeAll.onclick = async () => {
       if (!await confirmDialog({ title: 'Remove every paired device?', message: 'All devices are disconnected and must pair again.', confirm: 'Remove all', danger: true })) return;
@@ -33,10 +46,11 @@ export default {
     main.append(h('section', { class: 'c-card wide', style: { marginBottom: '16px' } },
       data.devices.length
         ? h('table', { class: 'c-table' },
-          h('thead', null, h('tr', null, h('th', null, 'Device'), h('th', null, 'Status'), h('th', null, 'Paired'), h('th', null, 'Last seen'), h('th'))),
+          h('thead', null, h('tr', null, h('th', null, 'Device'), h('th', null, 'Status'), h('th', null, 'Theme'), h('th', null, 'Paired'), h('th', null, 'Last seen'), h('th'))),
           h('tbody', null, data.devices.map((d) => h('tr', null,
             h('td', null, h('div', { class: 'c-row' }, icon('device'), h('b', null, d.name))),
             h('td', null, online.has(d.id) ? h('span', { class: 'c-badge ok' }, 'Connected') : h('span', { class: 'c-badge' }, 'Offline')),
+            h('td', null, themePicker(d)),
             h('td', { class: 'c-muted' }, new Date(d.created * 1000).toLocaleDateString()),
             h('td', { class: 'c-muted' }, online.has(d.id) ? 'now' : timeAgo(d.last_seen)),
             h('td', null, h('div', { class: 'c-row', style: { justifyContent: 'flex-end' } },

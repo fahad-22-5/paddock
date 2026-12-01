@@ -1,0 +1,309 @@
+/* ==========================================================================
+   PadDock theme: Windows 11 (and Windows 11 Light).
+   Fluent design: a Mica-style tinted base, layered cards, Segoe UI Variable,
+   4px controls on 8px cards, a taskbar-style page bar with the active pill,
+   thin sliders with ringed thumbs, ContentDialog footers and InfoBar banners.
+   Segoe UI is used where it is installed (Windows); other devices fall back to
+   their system font. Every rule is scoped to html[data-theme^="windows11"].
+   ========================================================================== */
+
+/* ---------- tokens (dark) ---------- */
+html[data-theme^="windows11"] {
+  --base: #202020; --layer: #2c2c2c; --layer-alt: #1c1c1c; --smoke: rgb(0 0 0 / 0.3);
+  --surface: rgb(255 255 255 / 0.0512); --surface-2: rgb(255 255 255 / 0.0837); --surface-3: rgb(255 255 255 / 0.12);
+  --control: rgb(255 255 255 / 0.0605); --control-hover: rgb(255 255 255 / 0.0837); --control-pressed: rgb(255 255 255 / 0.0326);
+  --subtle-hover: rgb(255 255 255 / 0.0605); --subtle-pressed: rgb(255 255 255 / 0.0419);
+  --stroke: rgb(255 255 255 / 0.0698); --stroke-bottom: rgb(255 255 255 / 0.0465); --card-stroke: rgb(0 0 0 / 0.25);
+  --divider: rgb(255 255 255 / 0.0837); --border: var(--stroke);
+  --text: #ffffff; --text-2: rgb(255 255 255 / 0.786); --text-3: rgb(255 255 255 / 0.544);
+  --accent: #60cdff; --accent-ink: #000000; --accent-text: #99ebff;
+  --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+  --track: rgb(255 255 255 / 0.544); --thumb: #454545; --thumb-stroke: rgb(255 255 255 / 0.09);
+  --ok: #6ccb5f; --warn: #fce100; --danger: #ff99a4; --critical-bg: #442726;
+  --spark-alt: #9d9d9d;
+  --shadow-flyout: 0 8px 16px rgb(0 0 0 / 0.26);
+  --shadow-dialog: 0 32px 64px rgb(0 0 0 / 0.37), 0 2px 21px rgb(0 0 0 / 0.37);
+  --radius: 8px; --radius-sm: 4px;
+  --ease: cubic-bezier(0, 0, 0, 1);       /* Fluent "decelerate" */
+  --font: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --display: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --mono: 'Cascadia Mono', 'Cascadia Code', Consolas, ui-monospace, 'SF Mono', monospace;
+  --mica:
+    radial-gradient(70% 60% at 15% -10%, rgb(0 103 192 / 0.28), transparent 70%),
+    radial-gradient(60% 60% at 100% 110%, rgb(120 60 200 / 0.18), transparent 70%),
+    var(--base);
+}
+/* ---------- tokens (light) ---------- */
+html[data-theme="windows11-light"] {
+  --base: #f3f3f3; --layer: #ffffff; --layer-alt: #f3f3f3; --smoke: rgb(0 0 0 / 0.3);
+  --surface: rgb(255 255 255 / 0.7); --surface-2: rgb(249 249 249 / 0.5); --surface-3: rgb(0 0 0 / 0.06);
+  --control: rgb(255 255 255 / 0.7); --control-hover: rgb(249 249 249 / 0.5); --control-pressed: rgb(249 249 249 / 0.3);
+  --subtle-hover: rgb(0 0 0 / 0.0373); --subtle-pressed: rgb(0 0 0 / 0.0241);
+  --stroke: rgb(0 0 0 / 0.0578); --stroke-bottom: rgb(0 0 0 / 0.1622); --card-stroke: rgb(0 0 0 / 0.0578);
+  --divider: rgb(0 0 0 / 0.0803);
+  --text: rgb(0 0 0 / 0.894); --text-2: rgb(0 0 0 / 0.606); --text-3: rgb(0 0 0 / 0.446);
+  --accent: #005fb8; --accent-ink: #ffffff; --accent-text: #003e92;
+  --track: rgb(0 0 0 / 0.446); --thumb: #ffffff; --thumb-stroke: rgb(0 0 0 / 0.0578);
+  --ok: #0f7b0f; --warn: #9d5d00; --danger: #c42b1c; --critical-bg: #fde7e9;
+  --spark-alt: #8a8a8a;
+  --shadow-flyout: 0 8px 16px rgb(0 0 0 / 0.14);
+  --shadow-dialog: 0 32px 64px rgb(0 0 0 / 0.1876), 0 2px 21px rgb(0 0 0 / 0.1474);
+  --mica:
+    radial-gradient(70% 60% at 15% -10%, rgb(0 120 212 / 0.12), transparent 70%),
+    radial-gradient(60% 60% at 100% 110%, rgb(140 90 220 / 0.08), transparent 70%),
+    var(--base);
+}
+
+/* ---------- base ---------- */
+html[data-theme^="windows11"] body { background: var(--mica); color: var(--text); font: 14px/1.43 var(--font); }
+html[data-theme^="windows11"] body::before { display: none; }
+html[data-theme^="windows11"] ::selection { background: var(--accent); color: var(--accent-ink); }
+html[data-theme^="windows11"] :focus-visible { outline: 2px solid var(--text); outline-offset: 1px; box-shadow: 0 0 0 3px var(--base); }
+html[data-theme^="windows11"] svg.i { stroke-width: 1.5; }
+
+/* Fluent type ramp: Body 14, Body Strong 14/600, Subtitle 20/600, Title 28/600 */
+html[data-theme^="windows11"] .card-title { font: 600 14px/20px var(--font); letter-spacing: 0; text-transform: none; color: var(--text); gap: 10px; }
+html[data-theme^="windows11"] .card-title svg.i { width: 16px; height: 16px; color: var(--text-2); }
+html[data-theme^="windows11"] .section-label { font: 600 14px/20px var(--font); letter-spacing: 0; text-transform: none; color: var(--text); margin: 8px 0 -10px; }
+html[data-theme^="windows11"] .muted { color: var(--text-2); }
+html[data-theme^="windows11"] .empty-note { color: var(--text-3); font-size: 14px; }
+
+/* ---------- buttons (Button / AccentButton) ---------- */
+html[data-theme^="windows11"] .btn { border-radius: var(--radius-sm); background: var(--control); color: var(--text); font-weight: 400; font-size: 14px;
+  border: 1px solid var(--stroke); border-bottom-color: var(--stroke-bottom); transition: background 83ms linear, color 83ms linear; }
+html[data-theme^="windows11"] .btn:active, html[data-theme^="windows11"] .btn.pressed { background: var(--control-pressed); color: var(--text-2); border-color: var(--stroke); transform: none; scale: none; }
+html[data-theme^="windows11"] .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: color-mix(in srgb, white 8%, transparent); border-bottom-color: rgb(0 0 0 / 0.14); }
+html[data-theme^="windows11"] .btn.primary:active, html[data-theme^="windows11"] .btn.primary.pressed { background: color-mix(in srgb, var(--accent) 80%, var(--base)); color: color-mix(in srgb, var(--accent-ink) 70%, transparent); }
+html[data-theme^="windows11"] .btn.danger { background: #c42b1c; color: #fff; border-color: transparent; }
+html[data-theme^="windows11"] .btn.ghost { background: transparent; border-color: transparent; }
+html[data-theme^="windows11"] .btn.ghost:active { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .btn:disabled { opacity: 1; color: var(--text-3); background: var(--control); }
+
+/* TextBox: the accent underline when focused */
+html[data-theme^="windows11"] .field, html[data-theme^="windows11"] select, html[data-theme^="windows11"] textarea.field { border-radius: var(--radius-sm); background: var(--control); color: var(--text);
+  border: 1px solid var(--stroke); border-bottom: 1px solid var(--track); }
+html[data-theme^="windows11"] .field::placeholder, html[data-theme^="windows11"] textarea::placeholder { color: var(--text-3); }
+html[data-theme^="windows11"] .field:focus { background: var(--layer-alt); border-color: var(--stroke); border-bottom: 2px solid var(--accent); box-shadow: none; }
+
+/* ToggleButton-style chips */
+html[data-theme^="windows11"] .chip { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); border-bottom-color: var(--stroke-bottom); font-weight: 400; }
+html[data-theme^="windows11"] .chip[aria-pressed="true"] { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+html[data-theme^="windows11"] .swatch { border-radius: var(--radius-sm); }
+html[data-theme^="windows11"] .swatch[aria-pressed="true"] { border-color: var(--base); box-shadow: 0 0 0 2px var(--text); }
+
+/* ToggleSwitch */
+html[data-theme^="windows11"] .switch { width: 44px; height: 22px; border-radius: 11px; background: transparent; border: 1px solid var(--text-2); transition: background 120ms; }
+html[data-theme^="windows11"] .switch::after { top: 4px; left: 4px; width: 12px; height: 12px; background: var(--text-2); box-shadow: none; transition: translate 167ms var(--ease), width 120ms, height 120ms; }
+html[data-theme^="windows11"] .switch:checked { background: var(--accent); border-color: var(--accent); }
+html[data-theme^="windows11"] .switch:checked::after { background: var(--accent-ink); translate: 22px 0; }
+
+/* ---------- cards: SettingsCard-style layers over Mica ---------- */
+html[data-theme^="windows11"] .card { background: var(--surface); border: 1px solid var(--card-stroke); border-radius: var(--radius);
+  -webkit-backdrop-filter: none; backdrop-filter: none; clip-path: inset(0 round var(--radius)); }
+
+/* ---------- action tiles: Start menu pins ---------- */
+html[data-theme^="windows11"] .tile { background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); gap: 8px;
+  -webkit-backdrop-filter: none; backdrop-filter: none; transition: background 83ms linear; }
+html[data-theme^="windows11"] .tile .art { border-radius: var(--radius-sm); background: var(--tile-color, transparent); color: var(--text); }
+html[data-theme^="windows11"] .tile .label { font-weight: 400; font-size: 13px; color: var(--text); }
+html[data-theme^="windows11"] .tile .sub { color: var(--text-3); }
+html[data-theme^="windows11"] .tile.pressed { background: var(--subtle-pressed); transform: none; scale: none; }
+html[data-theme^="windows11"] .tile.pressed .art { scale: 0.88; transition: scale 83ms; }
+@keyframes w11-ok { 30% { background: var(--accent-soft); } }
+html[data-theme^="windows11"] .tile.ok { animation: w11-ok 500ms var(--ease); }
+
+/* ---------- tab bar: the taskbar ---------- */
+html[data-theme^="windows11"] .tabbar { background: color-mix(in srgb, var(--layer-alt) 85%, transparent); -webkit-backdrop-filter: blur(30px) saturate(1.25); backdrop-filter: blur(30px) saturate(1.25);
+  border-top: 1px solid var(--divider); }
+html[data-theme^="windows11"] .tabs { justify-content: center; }
+html[data-theme^="windows11"] .tab { border-radius: var(--radius-sm); color: var(--text-2); font-weight: 400; position: relative; transition: background 83ms linear, color 83ms linear; }
+html[data-theme^="windows11"] .tab .dot { display: none; }
+html[data-theme^="windows11"] .tab[aria-selected="true"] { background: var(--subtle-hover); color: var(--text); }
+html[data-theme^="windows11"] .tab[aria-selected="true"]::before { content: ''; position: absolute; left: 50%; bottom: 3px; width: 16px; height: 3px; translate: -50% 0; border-radius: 2px; background: var(--accent); }
+html[data-theme^="windows11"] .tab:active { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .tabbar .btn { background: transparent; border-color: transparent; }
+html[data-theme^="windows11"] .tabbar .btn:active, html[data-theme^="windows11"] .tabbar .btn.pressed { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .tabbar .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+html[data-theme^="windows11"] .conn-dot { width: 8px; height: 8px; box-shadow: none; background: var(--ok); }
+html[data-theme^="windows11"][data-conn="connecting"] .conn-dot { background: var(--warn); }
+html[data-theme^="windows11"][data-conn="down"] .conn-dot { background: var(--danger); }
+html[data-theme^="windows11"] .fs-handle .dots i { background: var(--text-3); }
+html[data-theme^="windows11"] .fs-handle .dots i.on { background: var(--accent); }
+html[data-theme^="windows11"] .fs-handle .pill { background: var(--text-3); }
+
+/* ---------- InfoBar, notifications, ContentDialog ---------- */
+html[data-theme^="windows11"] .banner { border-radius: var(--radius); background: var(--critical-bg); border: 1px solid var(--card-stroke); box-shadow: var(--shadow-flyout); color: var(--text);
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="windows11"] .banner > svg.i { color: var(--danger); }
+html[data-theme^="windows11"] .banner b { font-weight: 600; font-size: 14px; }
+html[data-theme^="windows11"] .banner .btn { border-radius: var(--radius-sm); }
+html[data-theme^="windows11"] .banner .btn:not(.primary) { background: var(--control); }
+html[data-theme^="windows11"][data-conn="down"] .grid .card, html[data-theme^="windows11"][data-conn="down"] .grid .tile { opacity: 0.45; filter: saturate(0.4); }
+html[data-theme^="windows11"] .toast { border-radius: var(--radius); background: color-mix(in srgb, var(--layer) 96%, transparent); border: 1px solid var(--stroke); box-shadow: var(--shadow-flyout);
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); }
+html[data-theme^="windows11"] .toast.error { background: var(--critical-bg); }
+html[data-theme^="windows11"] .toast .btn { border-radius: var(--radius-sm); }
+html[data-theme^="windows11"] dialog { border-radius: var(--radius); background: var(--layer); color: var(--text); border: 1px solid var(--stroke); box-shadow: var(--shadow-dialog);
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="windows11"] dialog::backdrop { background: var(--smoke); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@keyframes w11-dialog { from { opacity: 0; scale: 1.05; } }
+html[data-theme^="windows11"] dialog[open] { animation: w11-dialog 250ms var(--ease); }
+html[data-theme^="windows11"] .dlg h2, html[data-theme^="windows11"] .sheet-head h2 { font: 600 20px/28px var(--display); letter-spacing: 0; }
+html[data-theme^="windows11"] .dlg p { color: var(--text); }
+/* The ContentDialog footer: buttons on a darker strip */
+html[data-theme^="windows11"] .dlg .row { margin: 10px -24px -24px; padding: 24px; background: var(--layer-alt); border-top: 1px solid var(--divider); }
+html[data-theme^="windows11"] .sheet-head { border-bottom: 1px solid var(--divider); }
+html[data-theme^="windows11"] .list { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--card-stroke); }
+html[data-theme^="windows11"] .list > * + * { border-top: 1px solid var(--divider); }
+html[data-theme^="windows11"] button.list-row:active { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .list-row .ico { border-radius: var(--radius-sm); background: transparent; }
+html[data-theme^="windows11"] .list-row .grow small { color: var(--text-2); font-size: 12px; }
+
+/* ---------- Slider: thin track, ringed thumb; the label sits above ---------- */
+html[data-theme^="windows11"] .slider { background: transparent; border: 0; border-radius: 0; overflow: visible; }
+html[data-theme^="windows11"] .slider::before { content: ''; position: absolute; left: 0; right: 0; top: calc(66% - 2px); height: 4px; border-radius: 2px; background: var(--track); }
+html[data-theme^="windows11"] .slider .fill { top: calc(66% - 2px); bottom: auto; height: 4px; border-radius: 2px; background: var(--accent); }
+html[data-theme^="windows11"] .slider .fill::after { right: -10px; top: 50%; width: 20px; height: 20px; translate: 0 -50%; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 5px, var(--thumb) 5.5px); box-shadow: 0 0 0 1px var(--thumb-stroke), 0 1px 3px rgb(0 0 0 / 0.25); transition: background 120ms; }
+html[data-theme^="windows11"] .slider.dragging .fill::after { background: radial-gradient(circle, var(--accent) 0 4px, var(--thumb) 4.5px); }
+html[data-theme^="windows11"] .slider .slider-label { align-items: flex-start; padding: 2px 0 0; font-weight: 400; font-size: 13px; color: var(--text-2); }
+html[data-theme^="windows11"] .slider .slider-label span:last-child { color: var(--text); }
+html[data-theme^="windows11"] .slider.thin { height: 20px; }
+html[data-theme^="windows11"] .slider.thin::before { inset: auto 0 auto 0; top: 8px; height: 4px; }
+html[data-theme^="windows11"] .slider.thin .fill { top: 8px; }
+html[data-theme^="windows11"] .slider.thin .fill::after { width: 20px; height: 20px; right: -10px; border: 0; }
+
+/* ---------- edit mode ---------- */
+html[data-theme^="windows11"] .item .edit-btn span { background: var(--layer); border: 1px solid var(--stroke); box-shadow: var(--shadow-flyout); }
+html[data-theme^="windows11"] .item .edit-remove span { background: #c42b1c; color: #fff; border-color: transparent; }
+html[data-theme^="windows11"] .add-item { border: 1px dashed var(--text-3); border-radius: var(--radius); color: var(--text-2); font-weight: 400; }
+html[data-theme^="windows11"] .item.dragging > .card, html[data-theme^="windows11"] .item.dragging > .tile { box-shadow: var(--shadow-dialog); scale: 1.03; }
+
+/* ---------- pairing screen ---------- */
+html[data-theme^="windows11"] .pair-card h1 { font: 600 28px/36px var(--display); letter-spacing: 0; }
+html[data-theme^="windows11"] .pair-card img { border-radius: var(--radius); box-shadow: var(--shadow-flyout); }
+html[data-theme^="windows11"] .code-input { font-family: var(--mono); }
+
+/* ==========================================================================
+   Widgets
+   ========================================================================== */
+
+/* Clock: the lock screen */
+html[data-theme^="windows11"] .w-clock .time { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; font-size: min(30cqb, 21cqi); }
+html[data-theme^="windows11"] .w-clock .time .sec, html[data-theme^="windows11"] .w-clock .time .ampm { font-weight: 400; color: var(--text-2); }
+html[data-theme^="windows11"] .w-clock .date { font-family: var(--display); font-weight: 400; font-size: max(15px, min(7cqb, 4cqi)); color: var(--text); }
+html[data-theme^="windows11"] .w-clock .date b { color: var(--text); font-weight: 600; }
+html[data-theme^="windows11"] .w-clock .wx { max-width: 40%; }
+html[data-theme^="windows11"] .w-clock .wx-temp { font-family: var(--display); font-weight: 600; }
+html[data-theme^="windows11"] .w-clock .wx-meta { color: var(--text-2); }
+html[data-theme^="windows11"] .w-clock .wx-day { color: var(--text-2); }
+html[data-theme^="windows11"] .w-clock .wx-day b { color: var(--text); }
+
+/* System: Task Manager's performance list */
+html[data-theme^="windows11"] .w-system .sys-cells { gap: 8px; }
+html[data-theme^="windows11"] .w-system .cell { border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--stroke); }
+html[data-theme^="windows11"] .w-system .cell .k { font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text); }
+html[data-theme^="windows11"] .w-system .cell .k svg.i { color: var(--text-2); }
+html[data-theme^="windows11"] .w-system .cell .v { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; }
+html[data-theme^="windows11"] .w-system .cell .v small { font-weight: 400; color: var(--text-2); }
+html[data-theme^="windows11"] .w-system .cell .s { font-size: 12px; color: var(--text-2); }
+html[data-theme^="windows11"] .w-system .cell .up { color: var(--text-2); } html[data-theme^="windows11"] .w-system .cell .down { color: var(--accent-text); }
+html[data-theme^="windows11"] .w-system .cell.hot .v { color: var(--warn); } html[data-theme^="windows11"] .w-system .cell.danger .v { color: var(--danger); }
+html[data-theme^="windows11"] .w-system .disk { font-size: 12px; color: var(--text-2); }
+html[data-theme^="windows11"] .w-system .bar { height: 4px; border-radius: 2px; background: var(--track); opacity: 1; }
+html[data-theme^="windows11"] .w-system .bar i { background: var(--accent); }
+html[data-theme^="windows11"] .w-system .bar.full i { background: var(--danger); }
+
+/* Media: the quick settings media flyout */
+html[data-theme^="windows11"] .w-media .bg { opacity: 0; }
+html[data-theme^="windows11"] .w-media .bg.on { opacity: 0.18; }
+html[data-theme^="windows11"] .w-media .art { border-radius: var(--radius); box-shadow: var(--shadow-flyout); background-color: var(--control); }
+html[data-theme^="windows11"] .w-media .src { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); font-weight: 400; font-size: 12px; color: var(--text-2); }
+html[data-theme^="windows11"] .w-media .title { font-family: var(--display); font-weight: 600; letter-spacing: 0; }
+html[data-theme^="windows11"] .w-media .artist { color: var(--text-2); }
+html[data-theme^="windows11"] .w-media .album, html[data-theme^="windows11"] .w-media .times { color: var(--text-3); }
+html[data-theme^="windows11"] .w-media .ctrls .btn { border-radius: var(--radius-sm); background: transparent; border-color: transparent; width: 56px; height: 56px; }
+html[data-theme^="windows11"] .w-media .ctrls .btn:active, html[data-theme^="windows11"] .w-media .ctrls .btn.pressed { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .w-media .ctrls .play { width: 60px; height: 60px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
+html[data-theme^="windows11"] .w-media .ctrls .play:active, html[data-theme^="windows11"] .w-media .ctrls .play.pressed { background: color-mix(in srgb, var(--accent) 80%, var(--base)); }
+
+/* Volume: the volume mixer (name above each slider) */
+html[data-theme^="windows11"] .w-volume .dev { color: var(--text-2); font-size: 12px; }
+html[data-theme^="windows11"] .w-volume .row .btn, html[data-theme^="windows11"] .w-volume .master .btn { border-radius: var(--radius-sm); background: transparent; border-color: transparent; }
+html[data-theme^="windows11"] .w-volume .row .btn:active { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .w-volume .row .btn.on { background: transparent; color: var(--danger); }
+html[data-theme^="windows11"] .w-volume .master .slider { border-radius: 0; }
+html[data-theme^="windows11"] .w-volume .master .slider .slider-label { font-size: 14px; color: var(--text); }
+html[data-theme^="windows11"] .w-volume .master .slider .slider-label span:last-child { font-family: var(--display); font-weight: 600; }
+html[data-theme^="windows11"] .w-volume .muted-row .slider .fill { background: var(--text-3); }
+html[data-theme^="windows11"] .w-volume .sep { font: 600 14px/20px var(--font); letter-spacing: 0; text-transform: none; color: var(--text); }
+
+/* Power: the Start menu's power options */
+html[data-theme^="windows11"] .w-power .pbtn { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); border-bottom-color: var(--stroke-bottom); font-weight: 400; transition: background 83ms linear; }
+html[data-theme^="windows11"] .w-power .pbtn svg.i { color: var(--text); }
+html[data-theme^="windows11"] .w-power .pbtn.danger svg.i { color: var(--text); }
+html[data-theme^="windows11"] .w-power .pbtn.pressed { background: var(--control-pressed); color: var(--text-2); transform: none; scale: none; }
+html[data-theme^="windows11"] .w-power .pending { background: var(--critical-bg); border-radius: var(--radius-sm); }
+
+/* Touchpad: a precision touchpad */
+html[data-theme^="windows11"] .w-touchpad .pad { border-radius: var(--radius); border: 1px solid var(--stroke); background: var(--surface); }
+html[data-theme^="windows11"] .w-touchpad .pad .dot { background: var(--accent-soft); }
+html[data-theme^="windows11"] .w-touchpad .mb { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); border-bottom-color: var(--stroke-bottom); font-weight: 400; }
+html[data-theme^="windows11"] .w-touchpad .mb.down { background: var(--accent); color: var(--accent-ink); }
+html[data-theme^="windows11"] .w-touchpad .tools .btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* Notes: Notepad; clipboard: the clipboard history */
+html[data-theme^="windows11"] .w-notes textarea { font: 15px/1.5 var(--font); color: var(--text); }
+html[data-theme^="windows11"] .w-notes .status, html[data-theme^="windows11"] .w-clipboard .meta { color: var(--text-3); font-size: 12px; }
+html[data-theme^="windows11"] .w-clipboard .preview { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); font-family: var(--mono); }
+
+/* ==========================================================================
+   PC console: a Settings-app look (NavigationView + SettingsCards)
+   ========================================================================== */
+html[data-theme^="windows11"] body.console { background: var(--mica); font-size: 14px; }
+html[data-theme^="windows11"] .c-side { background: transparent; border-right: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="windows11"] .c-brand img { border-radius: var(--radius-sm); }
+html[data-theme^="windows11"] .c-brand b { font: 600 14px/20px var(--font); }
+html[data-theme^="windows11"] .c-brand small { color: var(--text-2); font-size: 12px; }
+html[data-theme^="windows11"] .c-nav { min-height: 36px; border-radius: var(--radius-sm); color: var(--text); font-weight: 400; position: relative; transition: background 83ms linear; }
+html[data-theme^="windows11"] .c-nav:hover { background: var(--subtle-hover); color: var(--text); }
+html[data-theme^="windows11"] .c-nav[aria-current="page"] { background: var(--subtle-hover); color: var(--text); }
+html[data-theme^="windows11"] .c-nav[aria-current="page"]::before { content: ''; position: absolute; left: 0; top: 50%; height: 16px; width: 3px; translate: 0 -50%; border-radius: 2px; background: var(--accent); }
+html[data-theme^="windows11"] .c-nav[aria-current="page"] svg.i { color: var(--text); }
+html[data-theme^="windows11"] .c-nav .count { color: var(--text-3); font-size: 12px; }
+html[data-theme^="windows11"] .c-status { border-radius: var(--radius); background: var(--surface); border: 1px solid var(--card-stroke); color: var(--text-2); font-size: 12px; }
+html[data-theme^="windows11"] .c-status .dot { background: var(--ok); box-shadow: none; }
+html[data-theme^="windows11"] .c-main { background: color-mix(in srgb, var(--layer) 30%, transparent); border-top-left-radius: var(--radius); border-left: 1px solid var(--stroke); border-top: 1px solid var(--stroke); margin-top: 8px; }
+html[data-theme^="windows11"] .c-head h1 { font: 600 28px/36px var(--display); letter-spacing: 0; }
+html[data-theme^="windows11"] .c-main .btn { border-radius: var(--radius-sm); font-size: 14px; }
+html[data-theme^="windows11"] .c-main .btn:hover { background: var(--control-hover); }
+html[data-theme^="windows11"] .c-main .btn.primary:hover { background: color-mix(in srgb, var(--accent) 90%, var(--base)); }
+html[data-theme^="windows11"] .c-main .field, html[data-theme^="windows11"] dialog .field { border-radius: var(--radius-sm); }
+html[data-theme^="windows11"] .c-card, html[data-theme^="windows11"] .c-sc { border-radius: var(--radius); border: 1px solid var(--card-stroke); background: var(--surface); }
+html[data-theme^="windows11"] .c-sc:hover { background: var(--surface-2); }
+html[data-theme^="windows11"] .c-card h2 { font: 600 14px/20px var(--font); letter-spacing: 0; text-transform: none; color: var(--text); }
+html[data-theme^="windows11"] .c-card h2 svg.i { width: 16px; height: 16px; color: var(--text-2); }
+html[data-theme^="windows11"] .c-big { font: 600 28px/36px var(--display); letter-spacing: 0; }
+html[data-theme^="windows11"] .c-muted { color: var(--text-2); font-size: 12px; }
+html[data-theme^="windows11"] .c-urlbox { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); }
+html[data-theme^="windows11"] .c-urlbox code { font-family: var(--mono); }
+html[data-theme^="windows11"] .c-code { font: 600 36px/1 var(--display); letter-spacing: 0.08em; }
+html[data-theme^="windows11"] .c-qr { border-radius: var(--radius); }
+html[data-theme^="windows11"] .c-badge { border-radius: 10px; background: var(--surface-3); color: var(--text-2); font-weight: 600; font-size: 12px; }
+html[data-theme^="windows11"] .c-badge.ok { background: color-mix(in srgb, var(--ok) 22%, transparent); color: var(--ok); }
+html[data-theme^="windows11"] .c-section-title { font: 600 14px/20px var(--font); letter-spacing: 0; text-transform: none; color: var(--text); }
+html[data-theme^="windows11"] .c-empty { border: 1px dashed var(--text-3); border-radius: var(--radius); }
+html[data-theme^="windows11"] .c-art { border-radius: var(--radius-sm); background: var(--tile-color, transparent); }
+html[data-theme^="windows11"] .c-sc .btns .btn { border-color: transparent; background: transparent; }
+html[data-theme^="windows11"] .c-sc .btns .btn:hover { background: var(--subtle-hover); }
+html[data-theme^="windows11"] .c-step select, html[data-theme^="windows11"] .c-editor select, html[data-theme^="windows11"] .c-main select, html[data-theme^="windows11"] dialog select { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); border-bottom-color: var(--stroke-bottom); color: var(--text); }
+html[data-theme^="windows11"] .c-pagerow { border-radius: var(--radius-sm); }
+html[data-theme^="windows11"] .c-pagerow[aria-current="true"] { border-color: transparent; background: var(--subtle-hover); }
+html[data-theme^="windows11"] .c-ipad { border-radius: 16px; background: var(--base); border-color: #3a3a3a; box-shadow: var(--shadow-dialog); }
+html[data-theme^="windows11"] .c-mini .m { border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--stroke); }
+html[data-theme^="windows11"] .c-mini .m[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+html[data-theme^="windows11"] .c-table th { font: 600 12px/16px var(--font); letter-spacing: 0; text-transform: none; color: var(--text-2); }
+html[data-theme^="windows11"] .c-table td { border-top: 1px solid var(--divider); }
+html[data-theme^="windows11"] .c-editor .foot { border-top: 1px solid var(--divider); }
+
+html[data-theme="windows11-light"] .c-ipad { background: #202020; }

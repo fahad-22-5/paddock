@@ -1,12 +1,12 @@
 // Service worker: lets the Home Screen app open (and show "Disconnected") even when the
 // PC is asleep. Network-first, so updates on the PC show up on the next launch; the cache
 // is only a fallback. API calls and the WebSocket are never cached.
-const CACHE = 'paddock-shell-v1';
+const CACHE = 'paddock-shell-v4';
 const TIMEOUT_MS = 3500;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(['/', '/css/app.css', '/js/main.js', '/manifest.webmanifest', '/icons/icon-192.png']))
+    caches.open(CACHE).then((c) => c.addAll(['/', '/css/app.css', '/css/theme-nightshift.css', '/css/theme-phosphor.css', '/css/theme-windows11.css', '/js/main.js', '/manifest.webmanifest', '/icons/icon-192.png']))
       .then(() => self.skipWaiting())
   );
 });

@@ -8,6 +8,7 @@ import * as edit from './editmode.js';
 import { openSettings } from './settings.js';
 import { startRepair } from './pairing.js';
 import { FullScreenMode } from './fullscreen.js';
+import { accentFor, currentTheme, setAccent } from '../core/theme.js';
 
 const CONFIG_CACHE = 'paddock.config';
 const PAGE_KEY = 'paddock.page';
@@ -103,8 +104,8 @@ export class Shell {
   }
 
   applyAppearance() {
-    const accent = this.config.appearance?.accent || '#0a84ff';
-    document.documentElement.style.setProperty('--accent', accent);
+    // Themes may bring their own accent (see accentFor in core/theme.js).
+    setAccent(document.documentElement, accentFor(currentTheme(), this.config.appearance?.accent));
     refreshSparklineColors();
   }
 

@@ -100,6 +100,8 @@ class CoreModule(Module):
         self.hub.publish("config", public_config(self.config.data))
         self.config.on_change(lambda data: self.hub.publish("config", public_config(data)))
         self.ctx.devices.on_revoke(self.hub.drop_device)
+        # Name or theme changed in the PC console: tell that device right away.
+        self.ctx.devices.on_change(lambda dev: self.hub.send_device(dev.id, {"type": "device", "device": dev.public()}))
         self.spawn(self._watch_file())
 
     async def _watch_file(self) -> None:

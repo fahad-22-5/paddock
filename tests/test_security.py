@@ -156,6 +156,37 @@ def test_device_can_only_unpair_itself():
     assert m.ctx.devices.ids == set()
 
 
+# ---- per-device themes ---------------------------------------------------------------
+def test_device_themes():
+    import json
+
+    from server import security, themes
+
+    # devices.json from an older version: no "theme", plus an unknown key from the future
+    security.DEVICES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    security.DEVICES_PATH.write_text(json.dumps([{"id": "old1", "name": "Dock", "token_hash": "0" * 64,
+                                                   "created": 1.0, "last_seen": 1.0, "future": True}]), "utf-8")
+    store = security.DeviceStore()
+    assert store.list()[0]["theme"] == themes.DEFAULT
+    seen = []
+    store.on_change(lambda d: seen.append((d.id, d.theme)))
+    store.set_theme("old1", "nightshift")
+    assert seen == [("old1", "nightshift")] and store.list()[0]["theme"] == "nightshift"
+    try:
+        store.set_theme("old1", "<script>")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown theme accepted")
+    assert security.DeviceStore().list()[0]["theme"] == "nightshift"  # saved
+    # re-pairing keeps the theme; a brand-new device starts on the default
+    dev, _ = store.add("Dock", replaces="old1")
+    assert dev.theme == "nightshift"
+    new, _ = store.add("Other")
+    assert new.theme == themes.DEFAULT
+    assert themes.clean("nope") == themes.DEFAULT
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

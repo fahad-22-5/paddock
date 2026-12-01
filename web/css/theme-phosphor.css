@@ -1,0 +1,301 @@
+/* ==========================================================================
+   PadDock theme: Phosphor (and Phosphor Amber).
+   A retro CRT terminal: one phosphor colour on black, a soft glow, faint
+   scanlines, monospace everywhere, square corners, inverted "selected" blocks
+   and segmented VU-meter sliders.
+   Every rule is scoped to html[data-theme^="phosphor"]; other themes are untouched.
+   ========================================================================== */
+
+/* IBM Plex Mono ships with PadDock (web/fonts, SIL Open Font License). */
+@font-face { font-family: 'IBM Plex Mono'; src: url('../fonts/ibm-plex-mono-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../fonts/ibm-plex-mono-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../fonts/ibm-plex-mono-600.woff2') format('woff2'); font-weight: 600 700; font-display: swap; }
+
+/* ---------- tokens ---------- */
+html[data-theme^="phosphor"] {
+  --p: 72 255 120;                         /* the phosphor colour as RGB, for glows and tints */
+  --bg: #030703; --panel: #061106; --inset: #020502;
+  --surface: rgb(var(--p) / 0.035); --surface-2: rgb(var(--p) / 0.07); --surface-3: rgb(var(--p) / 0.12);
+  --border: rgb(var(--p) / 0.22); --line: rgb(var(--p) / 0.22); --line-2: rgb(var(--p) / 0.38);
+  --text: #b6ffc6; --text-2: #6fe08a; --text-3: #3f9a57;
+  --accent: #48ff78; --accent-ink: #021204;
+  --accent-text: #7dff9f;
+  --accent-soft: rgb(var(--p) / 0.14);
+  --ok: #48ff78; --warn: #e4ff5c; --danger: #ff6b5c;
+  --spark-alt: #3f9a57;
+  --glow: 0 0 6px rgb(var(--p) / 0.45);
+  --glow-strong: 0 0 10px rgb(var(--p) / 0.6), 0 0 2px rgb(var(--p) / 0.9);
+  --icon-tint: grayscale(1) sepia(1) hue-rotate(58deg) saturate(4.5) brightness(0.95);
+  --radius: 3px; --radius-sm: 2px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --font: 'IBM Plex Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --mono: var(--font);
+}
+html[data-theme="phosphor-amber"] {
+  --p: 255 176 0;
+  --bg: #070402; --panel: #120b03; --inset: #050301;
+  --text: #ffd88a; --text-2: #f0a73a; --text-3: #9c6a1f;
+  --accent: #ffb000; --accent-ink: #160d00; --accent-text: #ffc24d;
+  --ok: #ffb000; --warn: #fff07a;
+  --spark-alt: #9c6a1f;
+  --icon-tint: grayscale(1) sepia(1) hue-rotate(-12deg) saturate(5) brightness(1);
+}
+
+/* ---------- base: the tube ---------- */
+html[data-theme^="phosphor"] body { background: radial-gradient(120% 90% at 50% 40%, var(--panel), var(--bg) 70%); color: var(--text); font-family: var(--font); letter-spacing: 0.01em; }
+html[data-theme^="phosphor"] body::before { display: none; }
+/* Scanlines and a soft vignette over everything (never blocks touches). */
+html[data-theme^="phosphor"] body::after {
+  content: ''; position: fixed; inset: 0; z-index: 1000; pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0) 0 2px, rgb(0 0 0 / 0.22) 2px 3px),
+    radial-gradient(130% 110% at 50% 50%, transparent 60%, rgb(0 0 0 / 0.55));
+}
+html[data-theme^="phosphor"] ::selection { background: var(--accent); color: var(--accent-ink); }
+html[data-theme^="phosphor"] :focus-visible { outline: 1px dashed var(--accent); outline-offset: 3px; }
+html[data-theme^="phosphor"] svg.i { stroke-width: 1.8; filter: drop-shadow(0 0 3px rgb(var(--p) / 0.5)); }
+html[data-theme^="phosphor"] img { filter: var(--icon-tint); }
+
+/* Labels: [ BRACKETED CAPITALS ] */
+html[data-theme^="phosphor"] .card-title, html[data-theme^="phosphor"] .section-label, html[data-theme^="phosphor"] .w-volume .sep, html[data-theme^="phosphor"] .c-card h2, html[data-theme^="phosphor"] .c-section-title, html[data-theme^="phosphor"] .c-table th {
+  font-family: var(--font); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3); }
+html[data-theme^="phosphor"] .card-title::before, html[data-theme^="phosphor"] .c-card h2::before { content: '['; color: var(--text-3); }
+html[data-theme^="phosphor"] .card-title::after, html[data-theme^="phosphor"] .c-card h2::after { content: ']'; color: var(--text-3); }
+html[data-theme^="phosphor"] .card-title svg.i, html[data-theme^="phosphor"] .c-card h2 svg.i { display: none; }
+
+/* ---------- buttons, fields, chips, switches ---------- */
+html[data-theme^="phosphor"] .btn { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line-2); color: var(--text);
+  font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; transition: background 80ms, color 80ms; }
+html[data-theme^="phosphor"] .btn:active, html[data-theme^="phosphor"] .btn.pressed { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); scale: none; transform: none; box-shadow: var(--glow-strong); }
+html[data-theme^="phosphor"] .btn:active svg.i, html[data-theme^="phosphor"] .btn.pressed svg.i { filter: none; }
+html[data-theme^="phosphor"] .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .btn.primary svg.i { filter: none; }
+html[data-theme^="phosphor"] .btn.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+html[data-theme^="phosphor"] .btn.ghost { border-color: transparent; }
+html[data-theme^="phosphor"] .btn.icon { text-transform: none; }
+html[data-theme^="phosphor"] .field, html[data-theme^="phosphor"] select, html[data-theme^="phosphor"] textarea.field { border-radius: var(--radius-sm); background: var(--inset); border: 1px solid var(--line-2); color: var(--text); caret-color: var(--accent); }
+html[data-theme^="phosphor"] .field::placeholder, html[data-theme^="phosphor"] textarea::placeholder { color: var(--text-3); }
+html[data-theme^="phosphor"] .field:focus { border-color: var(--accent); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .chip { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line-2); text-transform: uppercase; letter-spacing: .06em; }
+html[data-theme^="phosphor"] .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+html[data-theme^="phosphor"] .swatch { filter: grayscale(0.4); }
+html[data-theme^="phosphor"] .swatch[aria-pressed="true"] { border-color: var(--bg); box-shadow: 0 0 0 2px var(--accent); }
+html[data-theme^="phosphor"] .switch { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line-2); }
+html[data-theme^="phosphor"] .switch::after { top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 1px; background: var(--text-3); box-shadow: none; }
+html[data-theme^="phosphor"] .switch:checked { background: var(--accent-soft); border-color: var(--accent); }
+html[data-theme^="phosphor"] .switch:checked::after { background: var(--accent); box-shadow: var(--glow); translate: 22px 0; }
+
+/* ---------- cards ---------- */
+html[data-theme^="phosphor"] .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  -webkit-backdrop-filter: none; backdrop-filter: none; clip-path: inset(0 round var(--radius)); }
+html[data-theme^="phosphor"] .empty-note { color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
+html[data-theme^="phosphor"] .muted { color: var(--text-2); }
+
+/* ---------- action tiles ---------- */
+html[data-theme^="phosphor"] .tile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  -webkit-backdrop-filter: none; backdrop-filter: none; transition: background 80ms, border-color 80ms; }
+html[data-theme^="phosphor"] .tile .art { border-radius: var(--radius-sm); background: transparent; color: var(--text); }
+html[data-theme^="phosphor"] .tile .art:not(.has-img) { filter: var(--icon-tint); }
+html[data-theme^="phosphor"] .tile .art svg.i { filter: none; }
+html[data-theme^="phosphor"] .tile .label { font-weight: 500; font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+html[data-theme^="phosphor"] .tile .sub { color: var(--text-3); font-size: 11px; }
+html[data-theme^="phosphor"] .tile.pressed { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); scale: none; box-shadow: var(--glow-strong); }
+html[data-theme^="phosphor"] .tile.pressed .art, html[data-theme^="phosphor"] .tile.pressed img { filter: grayscale(1) brightness(0.2); }
+html[data-theme^="phosphor"] .tile.pressed .sub { color: var(--accent-ink); }
+@keyframes ph-ok { 0%, 40% { background: var(--accent-soft); border-color: var(--accent); } }
+html[data-theme^="phosphor"] .tile.ok { animation: ph-ok 500ms steps(3); }
+@keyframes ph-fail { 0%, 50% { border-color: var(--danger); color: var(--danger); } }
+html[data-theme^="phosphor"] .tile.fail { animation: ph-fail 500ms steps(4); }
+
+/* ---------- tab bar: a command line ---------- */
+html[data-theme^="phosphor"] .tabbar { background: var(--inset); border-top: 1px solid var(--line-2); }
+html[data-theme^="phosphor"] .tab { border-radius: var(--radius-sm); color: var(--text-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; font-size: 14px; }
+html[data-theme^="phosphor"] .tab .dot { display: none; }
+html[data-theme^="phosphor"] .tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .tab[aria-selected="true"]::before { content: '>'; margin-right: -2px; }
+html[data-theme^="phosphor"] .tabbar .btn { border-color: var(--line); min-width: 48px; }
+html[data-theme^="phosphor"] .tabbar .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+html[data-theme^="phosphor"] .conn-dot { width: 10px; height: 14px; border-radius: 0; background: var(--accent); box-shadow: var(--glow); animation: ph-blink 1.1s steps(1) infinite; }
+html[data-theme^="phosphor"][data-conn="connecting"] .conn-dot { background: var(--warn); animation-duration: 0.4s; }
+html[data-theme^="phosphor"][data-conn="down"] .conn-dot { background: transparent; box-shadow: inset 0 0 0 1px var(--danger); animation: none; }
+@keyframes ph-blink { 50% { opacity: 0.15; } }
+html[data-theme^="phosphor"] .fs-handle .dots i { border-radius: 0; height: 4px; width: 10px; background: var(--line-2); }
+html[data-theme^="phosphor"] .fs-handle .dots i.on { width: 22px; background: var(--accent); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .fs-handle .pill { border-radius: 0; height: 3px; background: var(--line-2); }
+
+/* ---------- banner, toasts, dialogs ---------- */
+html[data-theme^="phosphor"] .banner { border-radius: var(--radius); background: var(--inset); border: 1px solid var(--danger); color: var(--danger); box-shadow: 0 0 18px rgb(255 80 60 / 0.25); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="phosphor"] .banner b { text-transform: uppercase; letter-spacing: 0.08em; }
+html[data-theme^="phosphor"] .banner b::before { content: '!! '; }
+html[data-theme^="phosphor"] .banner small { color: var(--text-2); }
+html[data-theme^="phosphor"] .banner .btn { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] .banner .btn:not(.primary) { background: transparent; }
+html[data-theme^="phosphor"][data-conn="down"] .grid .card, html[data-theme^="phosphor"][data-conn="down"] .grid .tile { opacity: 0.35; filter: none; }
+html[data-theme^="phosphor"] .toast { border-radius: var(--radius); background: var(--inset); border: 1px solid var(--line-2); box-shadow: var(--glow); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="phosphor"] .toast::before { content: '>'; color: var(--accent); }
+html[data-theme^="phosphor"] .toast.error { border-color: var(--danger); color: var(--danger); }
+html[data-theme^="phosphor"] .toast .btn { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] dialog { border-radius: var(--radius); background: var(--bg); color: var(--text); border: 1px solid var(--accent); box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px var(--line-2), 0 0 30px rgb(var(--p) / 0.18); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="phosphor"] dialog::backdrop { background: rgb(0 0 0 / 0.72); }
+html[data-theme^="phosphor"] .dlg h2, html[data-theme^="phosphor"] .sheet-head h2 { font-weight: 600; font-size: 18px; text-transform: uppercase; letter-spacing: 0.1em; text-shadow: var(--glow); }
+html[data-theme^="phosphor"] .dlg h2::before, html[data-theme^="phosphor"] .sheet-head h2::before { content: '> '; color: var(--accent); }
+html[data-theme^="phosphor"] .sheet-head { border-bottom: 1px dashed var(--line-2); }
+html[data-theme^="phosphor"] .list { border-radius: var(--radius); background: transparent; border: 1px solid var(--line); }
+html[data-theme^="phosphor"] .list > * + * { border-top: 1px dashed var(--line); }
+html[data-theme^="phosphor"] .list-row .ico { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line); }
+html[data-theme^="phosphor"] .list-row .grow small { color: var(--text-3); }
+
+/* ---------- sliders: segmented VU meters ---------- */
+html[data-theme^="phosphor"] .slider { border-radius: var(--radius-sm); background: var(--inset); border: 1px solid var(--line-2); }
+html[data-theme^="phosphor"] .slider .fill { border-radius: 0; background: repeating-linear-gradient(90deg, var(--accent) 0 7px, transparent 7px 10px); filter: drop-shadow(0 0 4px rgb(var(--p) / 0.5)); }
+html[data-theme^="phosphor"] .slider .fill::after { display: none; }
+html[data-theme^="phosphor"] .slider .slider-label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 13px; mix-blend-mode: normal; text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 2px var(--bg); }
+html[data-theme^="phosphor"] .slider .slider-label span:last-child { color: var(--text); }
+html[data-theme^="phosphor"] .slider.thin { height: 6px; border-radius: 0; border: 0; background: repeating-linear-gradient(90deg, var(--line-2) 0 3px, transparent 3px 6px); }
+html[data-theme^="phosphor"] .slider.thin .fill { background: var(--accent); filter: none; box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .slider.thin .fill::after { display: block; width: 10px; height: 18px; right: -5px; border-radius: 0; background: var(--text); box-shadow: var(--glow-strong); border: 0; }
+
+/* ---------- edit mode ---------- */
+html[data-theme^="phosphor"] .item .edit-btn span { border-radius: var(--radius-sm); background: var(--bg); border: 1px solid var(--accent); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .item .edit-remove span { border-color: var(--danger); color: var(--danger); }
+html[data-theme^="phosphor"] .add-item { border: 1px dashed var(--line-2); border-radius: var(--radius); color: var(--text-2); text-transform: uppercase; letter-spacing: .08em; }
+html[data-theme^="phosphor"] .item.dragging > .card, html[data-theme^="phosphor"] .item.dragging > .tile { box-shadow: var(--glow-strong); border-color: var(--accent); scale: 1.02; }
+
+/* ---------- pairing screen ---------- */
+html[data-theme^="phosphor"] .pair-card h1 { font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 30px; text-shadow: var(--glow-strong); }
+html[data-theme^="phosphor"] .pair-card img { border-radius: var(--radius); filter: var(--icon-tint); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .code-input { caret-color: var(--accent); text-shadow: var(--glow); }
+
+/* ==========================================================================
+   Widgets
+   ========================================================================== */
+
+/* Clock: big glowing digits and a blinking block cursor */
+html[data-theme^="phosphor"] .w-clock .time { font-weight: 500; letter-spacing: -0.04em; font-size: min(26cqb, 17cqi); color: var(--text); text-shadow: var(--glow-strong); }
+html[data-theme^="phosphor"] .w-clock .time::after { content: ''; display: inline-block; width: 0.42em; height: 0.08em; margin-left: 0.1em; background: var(--accent); box-shadow: var(--glow); animation: ph-blink 1.1s steps(1) infinite; vertical-align: baseline; }
+html[data-theme^="phosphor"] .w-clock .time .sec, html[data-theme^="phosphor"] .w-clock .time .ampm { color: var(--text-3); text-shadow: none; }
+html[data-theme^="phosphor"] .w-clock .date { text-transform: uppercase; letter-spacing: 0.1em; font-size: max(12px, min(4.6cqb, 2.6cqi)); color: var(--text-2); margin-top: 1.6cqb; }
+html[data-theme^="phosphor"] .w-clock .date b { color: var(--accent-text); font-weight: 500; }
+html[data-theme^="phosphor"] .w-clock .wx { max-width: 38%; }
+html[data-theme^="phosphor"] .w-clock .wx-emoji { filter: var(--icon-tint); }
+html[data-theme^="phosphor"] .w-clock .wx-temp { font-weight: 500; text-shadow: var(--glow); }
+html[data-theme^="phosphor"] .w-clock .wx-meta { font-size: 12.5px; color: var(--text-3); }
+html[data-theme^="phosphor"] .w-clock .wx-day { font-size: 12px; color: var(--text-3); }
+html[data-theme^="phosphor"] .w-clock .wx-day span:nth-child(2) { filter: var(--icon-tint); }
+@container card (aspect-ratio < 1.5) { html[data-theme^="phosphor"] .w-clock .time { font-size: min(22cqb, 20cqi); } }
+@container card (width < 330px) { html[data-theme^="phosphor"] .w-clock .time { font-size: 20cqi; } }
+
+/* System: readouts */
+html[data-theme^="phosphor"] .w-system .sys-cells { gap: 8px; }
+html[data-theme^="phosphor"] .w-system .cell { border-radius: var(--radius-sm); background: var(--inset); border: 1px solid var(--line); }
+html[data-theme^="phosphor"] .w-system .cell .k { font-weight: 500; letter-spacing: 0.1em; color: var(--text-3); }
+html[data-theme^="phosphor"] .w-system .cell .k svg.i { display: none; }
+html[data-theme^="phosphor"] .w-system .cell .v { font-weight: 500; letter-spacing: -0.03em; color: var(--text); text-shadow: var(--glow); font-size: clamp(20px, 20cqmin, 36px); overflow: hidden; text-overflow: ellipsis; }
+html[data-theme^="phosphor"] .w-system .cell .v small { color: var(--text-3); text-shadow: none; }
+html[data-theme^="phosphor"] .w-system .cell .s { font-size: 11.5px; color: var(--text-3); }
+html[data-theme^="phosphor"] .w-system .cell .up { color: var(--text-2); } html[data-theme^="phosphor"] .w-system .cell .down { color: var(--accent-text); }
+html[data-theme^="phosphor"] .w-system .cell.hot .v { color: var(--warn); } html[data-theme^="phosphor"] .w-system .cell.danger .v { color: var(--danger); }
+/* A faint grid behind each readout, like an oscilloscope. */
+html[data-theme^="phosphor"] .w-system .cell::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgb(var(--p) / 0.06) 1px, transparent 1px) 0 0 / 100% 16px, linear-gradient(90deg, rgb(var(--p) / 0.06) 1px, transparent 1px) 0 0 / 16px 100%; }
+html[data-theme^="phosphor"] .w-system .disk { font-size: 11.5px; color: var(--text-3); }
+html[data-theme^="phosphor"] .w-system .disk b { color: var(--text-2); }
+html[data-theme^="phosphor"] .w-system .bar { height: 6px; border-radius: 0; background: repeating-linear-gradient(90deg, var(--line) 0 4px, transparent 4px 6px); }
+html[data-theme^="phosphor"] .w-system .bar i { border-radius: 0; background: repeating-linear-gradient(90deg, var(--accent) 0 4px, transparent 4px 6px); }
+html[data-theme^="phosphor"] .w-system .bar.full i { background: repeating-linear-gradient(90deg, var(--warn) 0 4px, transparent 4px 6px); }
+
+/* Media */
+html[data-theme^="phosphor"] .w-media .bg { display: none; }
+html[data-theme^="phosphor"] .w-media .art { border-radius: var(--radius-sm); border: 1px solid var(--line-2); box-shadow: var(--glow); filter: var(--icon-tint) contrast(1.1); background-color: var(--inset); }
+html[data-theme^="phosphor"] .w-media .src { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line); text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; color: var(--text-3); }
+html[data-theme^="phosphor"] .w-media .title { font-weight: 600; letter-spacing: -0.01em; text-shadow: var(--glow); }
+html[data-theme^="phosphor"] .w-media .artist { color: var(--text-2); }
+html[data-theme^="phosphor"] .w-media .album { color: var(--text-3); }
+html[data-theme^="phosphor"] .w-media .times { font-size: 12px; }
+html[data-theme^="phosphor"] .w-media .ctrls .btn { border-radius: var(--radius-sm); border: 1px solid var(--line-2); background: transparent; width: 58px; height: 58px; }
+html[data-theme^="phosphor"] .w-media .ctrls .play { width: 66px; height: 66px; background: transparent; border-color: var(--accent); color: var(--accent); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .w-media .ctrls .play:active, html[data-theme^="phosphor"] .w-media .ctrls .play.pressed { background: var(--accent); color: var(--accent-ink); }
+@container card (height < 260px) and (aspect-ratio >= 1.15) { html[data-theme^="phosphor"] .w-media .ctrls .btn { width: 50px; height: 50px; } html[data-theme^="phosphor"] .w-media .ctrls .play { width: 54px; height: 54px; } }
+
+/* Volume */
+html[data-theme^="phosphor"] .w-volume .dev { color: var(--text-3); font-size: 11.5px; }
+html[data-theme^="phosphor"] .w-volume .row .btn, html[data-theme^="phosphor"] .w-volume .master .btn { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] .w-volume .master .slider { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] .w-volume .master .slider .slider-label span:last-child { font-size: 20px; text-shadow: var(--glow), 0 0 4px var(--bg); }
+html[data-theme^="phosphor"] .w-volume .row .btn.on { background: transparent; border-color: var(--danger); color: var(--danger); }
+html[data-theme^="phosphor"] .w-volume .apps .slider .fill { background: repeating-linear-gradient(90deg, rgb(var(--p) / 0.55) 0 7px, transparent 7px 10px); filter: none; }
+html[data-theme^="phosphor"] .w-volume .muted-row .slider .fill { background: repeating-linear-gradient(90deg, var(--line-2) 0 7px, transparent 7px 10px); }
+html[data-theme^="phosphor"] .w-volume .app-ico img { filter: var(--icon-tint); }
+
+/* Power */
+html[data-theme^="phosphor"] .w-power .pbtn { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line-2); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; transition: background 80ms; }
+html[data-theme^="phosphor"] .w-power .pbtn.danger { border-color: rgb(255 107 92 / 0.5); color: var(--danger); }
+html[data-theme^="phosphor"] .w-power .pbtn.danger svg.i { color: var(--danger); filter: drop-shadow(0 0 3px rgb(255 107 92 / 0.5)); }
+html[data-theme^="phosphor"] .w-power .pbtn.pressed { background: var(--accent); color: var(--accent-ink); scale: none; transform: none; }
+html[data-theme^="phosphor"] .w-power .pbtn.danger.pressed { background: var(--danger); color: var(--bg); }
+html[data-theme^="phosphor"] .w-power .pending { background: transparent; border: 1px solid var(--danger); color: var(--danger); border-radius: var(--radius-sm); animation: ph-blink 1.1s steps(1) infinite; }
+
+/* Touchpad */
+html[data-theme^="phosphor"] .w-touchpad .pad { border-radius: var(--radius-sm); border: 1px solid var(--line-2); background:
+  linear-gradient(rgb(var(--p) / 0.05) 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, rgb(var(--p) / 0.05) 1px, transparent 1px) 0 0 / 24px 100%, var(--inset); }
+html[data-theme^="phosphor"] .w-touchpad .pad .hint { text-transform: uppercase; letter-spacing: .08em; font-size: 12.5px; color: var(--text-3); }
+html[data-theme^="phosphor"] .w-touchpad .pad .dot { border-radius: 0; background: rgb(var(--p) / 0.25); box-shadow: var(--glow-strong); }
+html[data-theme^="phosphor"] .w-touchpad .mb { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line-2); text-transform: uppercase; letter-spacing: .08em; }
+html[data-theme^="phosphor"] .w-touchpad .mb.down { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+html[data-theme^="phosphor"] .w-touchpad .tools .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* Notes and clipboard */
+html[data-theme^="phosphor"] .w-notes textarea { font-family: var(--font); font-size: 15px; color: var(--text); caret-color: var(--accent); }
+html[data-theme^="phosphor"] .w-notes .status, html[data-theme^="phosphor"] .w-clipboard .meta { text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; }
+html[data-theme^="phosphor"] .w-clipboard .preview { border-radius: var(--radius-sm); background: var(--inset); border: 1px solid var(--line); color: var(--text); }
+
+/* ==========================================================================
+   PC console
+   ========================================================================== */
+html[data-theme^="phosphor"] body.console { background: radial-gradient(120% 90% at 50% 30%, var(--panel), var(--bg) 70%); }
+html[data-theme^="phosphor"] .c-side { background: var(--inset); border-right: 1px solid var(--line-2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="phosphor"] .c-brand img { border-radius: var(--radius); filter: var(--icon-tint); }
+html[data-theme^="phosphor"] .c-brand b { text-transform: uppercase; letter-spacing: 0.1em; text-shadow: var(--glow); }
+html[data-theme^="phosphor"] .c-brand small { font-size: 11.5px; }
+html[data-theme^="phosphor"] .c-nav { border-radius: var(--radius-sm); color: var(--text-3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; font-size: 13.5px; }
+html[data-theme^="phosphor"] .c-nav:hover { background: var(--surface-2); color: var(--text); }
+html[data-theme^="phosphor"] .c-nav[aria-current="page"] { background: var(--accent); color: var(--accent-ink); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .c-nav[aria-current="page"] svg.i { color: var(--accent-ink); filter: none; }
+html[data-theme^="phosphor"] .c-nav[aria-current="page"] .count { color: var(--accent-ink); }
+html[data-theme^="phosphor"] .c-status { border-radius: var(--radius-sm); background: transparent; border: 1px dashed var(--line-2); }
+html[data-theme^="phosphor"] .c-status .dot { border-radius: 0; background: var(--accent); box-shadow: var(--glow); animation: ph-blink 1.1s steps(1) infinite; }
+html[data-theme^="phosphor"] .c-head h1 { font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 26px; text-shadow: var(--glow-strong); }
+html[data-theme^="phosphor"] .c-head h1::before { content: '> '; color: var(--accent); }
+html[data-theme^="phosphor"] .c-main .btn { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] .c-main .btn:hover { background: var(--surface-3); }
+html[data-theme^="phosphor"] .c-main .btn.primary:hover { background: var(--accent); filter: brightness(1.1); }
+html[data-theme^="phosphor"] .c-main .field, html[data-theme^="phosphor"] dialog .field { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] .c-card, html[data-theme^="phosphor"] .c-sc { border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface); }
+html[data-theme^="phosphor"] .c-sc:hover { border-color: var(--accent); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .c-big { font-weight: 500; text-shadow: var(--glow); }
+html[data-theme^="phosphor"] .c-muted { color: var(--text-3); }
+html[data-theme^="phosphor"] .c-urlbox { border-radius: var(--radius-sm); background: var(--inset); border: 1px solid var(--line); }
+html[data-theme^="phosphor"] .c-urlbox code { color: var(--text); }
+html[data-theme^="phosphor"] .c-code { font-weight: 500; letter-spacing: 0.14em; text-shadow: var(--glow-strong); }
+html[data-theme^="phosphor"] .c-qr { border-radius: var(--radius-sm); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .c-qr img { filter: none; }
+html[data-theme^="phosphor"] .c-badge { border-radius: var(--radius-sm); text-transform: uppercase; letter-spacing: .08em; font-size: 11px; font-weight: 500; background: transparent; border: 1px solid var(--line); }
+html[data-theme^="phosphor"] .c-badge.ok { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+html[data-theme^="phosphor"] .c-empty { border: 1px dashed var(--line-2); border-radius: var(--radius); }
+html[data-theme^="phosphor"] .c-art { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line); }
+html[data-theme^="phosphor"] .c-art:not(.img) { filter: var(--icon-tint); }
+html[data-theme^="phosphor"] .c-art svg.i { filter: none; }
+html[data-theme^="phosphor"] .c-sc .btns .btn { border-color: transparent; }
+html[data-theme^="phosphor"] .c-step select, html[data-theme^="phosphor"] .c-editor select, html[data-theme^="phosphor"] .c-main select, html[data-theme^="phosphor"] dialog select { border-radius: var(--radius-sm); background: var(--inset); border: 1px solid var(--line-2); color: var(--text); }
+html[data-theme^="phosphor"] .c-pagerow { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] .c-pagerow[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+html[data-theme^="phosphor"] .c-ipad { border-radius: 12px; background: var(--inset); border-color: var(--line-2); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .c-mini .m { border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line); }
+html[data-theme^="phosphor"] .c-mini .m .mart { border-radius: var(--radius-sm); background: transparent; }
+html[data-theme^="phosphor"] .c-mini .m[aria-selected="true"] { border-color: var(--accent); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .c-table td { border-top: 1px dashed var(--line); }
+html[data-theme^="phosphor"] .c-editor .foot { border-top: 1px dashed var(--line-2); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme^="phosphor"] .conn-dot, html[data-theme^="phosphor"] .c-status .dot, html[data-theme^="phosphor"] .w-clock .time::after, html[data-theme^="phosphor"] .w-power .pending { animation: none; }
+}

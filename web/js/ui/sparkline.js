@@ -12,7 +12,8 @@ function kick() { if (!rafId && live.size && !document.hidden) rafId = requestAn
 document.addEventListener('visibilitychange', kick);
 
 let accent = null;
-export function refreshSparklineColors() { accent = null; }
+let alt = null;
+export function refreshSparklineColors() { accent = null; alt = null; }
 
 export class Sparkline {
   /** max: fixed upper bound (e.g. 100) or null to auto-scale. */
@@ -63,8 +64,12 @@ export class Sparkline {
     if (!w || !h) return;
     ctx.clearRect(0, 0, w, h);
     if (values.length < 2) return;
-    if (!accent) accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0a84ff';
-    const color = this.color || accent;
+    if (!accent) {
+      const cs = getComputedStyle(document.documentElement);
+      accent = cs.getPropertyValue('--accent').trim() || '#0a84ff';
+      alt = cs.getPropertyValue('--spark-alt').trim() || null; // set by themes that keep one accent colour
+    }
+    const color = this.color ? (alt || this.color) : accent;
 
     // Auto-scale smoothly for unbounded series (network speed).
     if (!this.max) {

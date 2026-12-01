@@ -80,19 +80,23 @@ export function openSettings(shell) {
         const { devices, you } = await conn.call('core', 'devices');
         devList.replaceChildren(...devices.map((d) => {
           const isMe = d.id === you;
-          const rm = h('button', { class: 'btn', style: { minHeight: '44px' } }, isMe ? 'Unpair' : 'Remove');
-          onTap(rm, async () => {
-            const ok = await confirmDialog({
-              title: isMe ? 'Unpair this device?' : `Remove “${d.name}”?`,
-              message: isMe ? 'You’ll need a new pairing code from the PC to connect again.' : 'That device will need a new pairing code to connect again.',
-              confirm: isMe ? 'Unpair' : 'Remove', danger: true,
+          // A device may only unpair itself; other devices are removed in the PC console.
+          let rm = null;
+          if (isMe) {
+            rm = h('button', { class: 'btn', style: { minHeight: '44px' } }, 'Unpair');
+            onTap(rm, async () => {
+              const ok = await confirmDialog({
+                title: 'Unpair this device?',
+                message: 'You’ll need a new pairing code from the PC to connect again.',
+                confirm: 'Unpair', danger: true,
+              });
+              if (!ok) return;
+              try {
+                await conn.call('core', 'revoke_device', { id: d.id });
+                setToken(null); location.reload();
+              } catch (e) { toastError(e); }
             });
-            if (!ok) return;
-            try {
-              await conn.call('core', 'revoke_device', { id: d.id });
-              if (isMe) { setToken(null); location.reload(); } else loadDevices();
-            } catch (e) { toastError(e); }
-          });
+          }
           return h('div', { class: 'list-row' }, icon('device'),
             h('div', { class: 'grow' }, d.name + (isMe ? ' (this device)' : ''),
               h('small', null, `Paired ${new Date(d.created * 1000).toLocaleDateString()} · last seen ${new Date(d.last_seen * 1000).toLocaleString()}`)),
@@ -103,7 +107,9 @@ export function openSettings(shell) {
       }
     };
     loadDevices();
-    body.append(h('div', { class: 'section-label' }, 'Paired devices'), devList);
+    body.append(h('div', { class: 'section-label' }, 'Paired devices'), devList,
+      h('p', { class: 'muted', style: { margin: '6px 4px 0', fontSize: '13px' } },
+        'To remove another device, use Devices in the PadDock console on the PC.'));
 
     // --- about
     const reload = h('button', { class: 'btn' }, icon('refresh'), 'Reload app');

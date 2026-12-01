@@ -130,6 +130,11 @@ class CoreModule(Module):
 
     @action
     async def revoke_device(self, args, client):
-        if not self.ctx.devices.revoke(str(args.get("id", ""))):
+        """Unpair the calling device. Other devices can only be removed in the PC console,
+        so one lost or borrowed device can't lock out the rest."""
+        dev_id = str(args.get("id") or client.device.id)
+        if dev_id != client.device.id:
+            raise ActionError("A device can only unpair itself. Remove other devices in the PC console.")
+        if not self.ctx.devices.revoke(dev_id):
             raise ActionError("No such device.")
         return True

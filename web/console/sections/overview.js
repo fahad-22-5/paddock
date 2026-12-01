@@ -42,9 +42,25 @@ export default {
       try { await api('POST', '/restart'); toast('Restarting…'); setTimeout(() => location.reload(), 3500); } catch (e) { toastError(e); }
     };
 
+    const replaceCert = h('button', { class: 'btn primary' }, icon('refresh'), 'Replace certificate');
+    replaceCert.onclick = async () => {
+      if (!await confirmDialog({
+        title: 'Replace the PadDock certificate?',
+        message: 'Your devices will show “disconnected” until you install the new certificate on each of them from the setup page, and remove the old PadDock Local CA profile. Pairings are kept.',
+        confirm: 'Replace', danger: true,
+      })) return;
+      try { await api('POST', '/certs/replace'); toast('New certificate made. Restarting…'); setTimeout(() => location.reload(), 3500); } catch (e) { toastError(e); }
+    };
+
     main.append(
       head('Overview', null),
       h('div', { class: 'c-cards' },
+        data.cert_legacy && card('Certificate needs replacing', 'settings',
+          h('p', { class: 'c-muted', style: { margin: 0, color: 'var(--warn)' } },
+            'This certificate was made by an older PadDock. Your devices trust it for every website, so anyone who copied its key from this PC could impersonate sites like your bank on them. The new certificate only works for local names and addresses.'),
+          h('p', { class: 'c-muted', style: { margin: 0 } },
+            'After replacing: on each device open the setup page, install the new certificate, turn it on in Certificate Trust Settings, and remove the old PadDock Local CA profile.'),
+          h('div', null, replaceCert)),
         card('Status', 'power',
           h('div', { class: 'c-big' }, h('span', { style: { color: 'var(--ok)' } }, '● '), 'Running'),
           h('div', { class: 'c-muted' }, `PadDock ${data.version} on ${data.host} · up ${uptime(data.started)}`),

@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response
 
-from . import __version__, autostart
+from . import __version__, autostart, certs
 from .platform import IS_MAC, NAME as PLATFORM, WORDS, open_path
 from .modules.actions import icon_source
 from .modules.base import ActionError
@@ -301,6 +301,7 @@ def create_console_router(dock: "PadDock") -> APIRouter:
             "setup_url": s["setup_url"], "https": s["https"],
             "host": s["host"], "version": __version__, "started": dock.started,
             "autostart": autostart.is_enabled(),
+            "cert_legacy": bool(s["https"]) and certs.legacy_ca(),
             "platform": PLATFORM, "words": WORDS,
             "config_path": str(CONFIG_PATH), "data_dir": str(DATA_DIR),
         }
@@ -504,6 +505,15 @@ def create_console_router(dock: "PadDock") -> APIRouter:
         if target is None or not target.exists():
             raise HTTPException(404, "Not found.")
         open_path(target)
+        return True
+
+    @r.post("/certs/replace")
+    async def replace_certificate():
+        """Swap a CA from an older version (no name constraints) for a limited one."""
+        if not certs.legacy_ca():
+            raise HTTPException(400, "The certificate is already up to date.")
+        certs.replace_ca()
+        asyncio.get_running_loop().call_later(0.4, dock.restart)
         return True
 
     @r.post("/restart")

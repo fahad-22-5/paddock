@@ -87,6 +87,8 @@ def create_setup_app(get_state: Callable[[], dict], dock=None) -> FastAPI:
 <ol><li>Tap <b>Allow</b>, then <b>Close</b>.</li>
 <li>Open <b>Settings → General → VPN &amp; Device Management</b>, tap <b>PadDock Local CA</b>, then <b>Install</b>.</li>
 <li>Open <b>Settings → General → About → Certificate Trust Settings</b> and switch on <b>PadDock Local CA</b>.</li></ol>
+<p>Replacing an older PadDock certificate? In <b>VPN &amp; Device Management</b>, remove every <b>PadDock Local CA</b>
+profile except the one with today's date.</p>
 <p><b>Android:</b> open <b>Settings</b>, search for <b>CA certificate</b> (usually under Security → More security settings →
 Encryption &amp; credentials → Install a certificate), choose <b>CA certificate</b> and pick the downloaded <b>PadDock-CA.crt</b>.</p></div>
 <div class="card"><h2><span class="n">2</span>Check</h2>

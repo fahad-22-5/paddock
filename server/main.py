@@ -173,6 +173,7 @@ class PadDock:
         ctx.info = {"name": socket.gethostname().removesuffix(".local"), "version": __version__, "platform": PLATFORM}
         self.ctx = ctx
         modules = [cls(ctx) for cls in MODULES]
+        ctx.info["modules"] = [m.name for m in modules]  # lets the dock hide widgets this PC can't run
         app = create_app(ctx, modules)
         setup_app = create_setup_app(self.get_state, self)
 
@@ -342,6 +343,10 @@ def main() -> None:
             sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args.tray_only_log = no_console
     _setup_logging(to_file=no_console)
+    if sys.platform == "win32":
+        from .win32 import set_dpi_aware
+
+        set_dpi_aware()  # real pixels, so moving and snapping windows is exact on scaled displays
 
     if args.install_autostart:
         print(f"PadDock will start at login: {autostart.enable()}")

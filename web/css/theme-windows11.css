@@ -307,3 +307,31 @@ html[data-theme^="windows11"] .c-table td { border-top: 1px solid var(--divider)
 html[data-theme^="windows11"] .c-editor .foot { border-top: 1px solid var(--divider); }
 
 html[data-theme="windows11-light"] .c-ipad { background: #202020; }
+
+/* Window icons in the bottom bar: the Windows 11 taskbar (active pill), and its context menu */
+html[data-theme^="windows11"] .tb-strip { border: 0; gap: 4px; }
+html[data-theme^="windows11"] .tb-strip .tb-win { width: 44px; height: 44px; border-radius: var(--radius-sm); transition: background 83ms linear; }
+html[data-theme^="windows11"] .tb-ico { width: 26px; height: 26px; border-radius: var(--radius-sm); }
+html[data-theme^="windows11"] .tb-strip .tb-win.front { background: var(--subtle-hover); }
+html[data-theme^="windows11"] .tb-strip .tb-win.pressed, html[data-theme^="windows11"] .tb-strip .tb-win.menu-open { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .tb-strip .tb-ind { bottom: 2px; width: 6px; height: 3px; border-radius: 2px; background: var(--text-3); }
+html[data-theme^="windows11"] .tb-strip .tb-win.front .tb-ind { width: 16px; background: var(--accent); }
+html[data-theme^="windows11"] .tb-strip .tb-win.min .tb-ico { opacity: 0.6; }
+html[data-theme^="windows11"] .tb-menu { width: 260px; padding: 4px; border-radius: var(--radius); background: var(--layer); border: 1px solid var(--stroke); box-shadow: var(--shadow-flyout);
+  -webkit-backdrop-filter: blur(30px); backdrop-filter: blur(30px); animation: w11-menu 167ms var(--ease); }
+@keyframes w11-menu { from { opacity: 0; translate: 0 6px; } }
+html[data-theme^="windows11"] .tb-menu .tb-mh { border-bottom-color: var(--divider); padding: 8px 10px; }
+html[data-theme^="windows11"] .tb-menu .tb-mh .tb-ico { width: 32px; height: 32px; }
+html[data-theme^="windows11"] .tb-menu .tb-mt b { font-weight: 600; }
+html[data-theme^="windows11"] .tb-menu .tb-mt small { color: var(--text-2); }
+html[data-theme^="windows11"] .tb-menu .tb-mi { min-height: 40px; border-radius: var(--radius-sm); font-weight: 400; font-size: 14px; }
+html[data-theme^="windows11"] .tb-menu .tb-mi svg.i { width: 16px; height: 16px; color: var(--text); }
+html[data-theme^="windows11"] .tb-menu .tb-mi.pressed { background: var(--subtle-pressed); }
+html[data-theme^="windows11"] .tb-menu .tb-mi.danger, html[data-theme^="windows11"] .tb-menu .tb-mi.danger svg.i { color: var(--text); }
+html[data-theme^="windows11"] .tb-menu .tb-sep { background: var(--divider); margin: 4px -4px; }
+html[data-theme^="windows11"] .tb-snd { width: 15px; height: 15px; top: 2px; right: 2px; background: var(--layer); color: var(--text); box-shadow: 0 0 0 1px var(--stroke); }
+html[data-theme^="windows11"] .tb-snd.muted { color: var(--danger); }
+html[data-theme^="windows11"] .tb-hint { border-radius: var(--radius-sm); background: var(--layer); border-color: var(--stroke); color: var(--text-2); font-size: 12px; font-weight: 400;
+  box-shadow: var(--shadow-flyout); }
+html[data-theme^="windows11"] .tb-hint.go { color: var(--text); border-color: var(--accent); }
+@media (hover: hover) { html[data-theme^="windows11"] .tb-strip .tb-win:hover, html[data-theme^="windows11"] .tb-menu .tb-mi:hover { background: var(--subtle-hover); } }

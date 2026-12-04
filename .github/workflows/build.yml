@@ -26,7 +26,8 @@ jobs:
           python tests/test_macos_logic.py 2>&1 | tee -a report.txt; s1=${PIPESTATUS[0]}
           python tests/test_album_art.py 2>&1 | tee -a report.txt; s2=${PIPESTATUS[0]}
           python tests/test_security.py 2>&1 | tee -a report.txt; s3=${PIPESTATUS[0]}
-          exit $(( s1 || s2 || s3 ))
+          python tests/test_windows_logic.py 2>&1 | tee -a report.txt; s4=${PIPESTATUS[0]}
+          exit $(( s1 || s2 || s3 || s4 ))
       - name: Smoke test (from source)
         run: python tools/smoke_test.py 2>&1 | tee -a report.txt; exit ${PIPESTATUS[0]}
       - name: Build PadDock.app
@@ -63,7 +64,8 @@ jobs:
           python tests/test_macos_logic.py 2>&1 | tee -a report.txt; s1=${PIPESTATUS[0]}
           python tests/test_album_art.py 2>&1 | tee -a report.txt; s2=${PIPESTATUS[0]}
           python tests/test_security.py 2>&1 | tee -a report.txt; s3=${PIPESTATUS[0]}
-          exit $(( s1 || s2 || s3 ))
+          python tests/test_windows_logic.py 2>&1 | tee -a report.txt; s4=${PIPESTATUS[0]}
+          exit $(( s1 || s2 || s3 || s4 ))
       - name: Smoke test (from source)
         run: python tools/smoke_test.py 2>&1 | tee -a report.txt; exit ${PIPESTATUS[0]}
       - name: Build PadDock.exe and installer

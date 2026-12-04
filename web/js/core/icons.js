@@ -1,6 +1,9 @@
 // Stroke icons on a 24×24 grid. Entries starting with "F:" are filled shapes.
 export const ICONS = {
   app: '<rect x="4" y="4" width="16" height="16" rx="4"/>',
+  taskbar: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 15.5h18"/><path d="M8 18h2M11 18h2M14 18h2"/>',
+  'snap-left': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><path d="M5.5 8h4M5.5 11h4"/>',
+  'snap-right': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><path d="M14.5 8h4M14.5 11h4"/>',
   play: 'F:<path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z"/>',
   pause: 'F:<rect x="6" y="4.5" width="4.2" height="15" rx="1.2"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2"/>',
   next: 'F:<path d="M4 6.1v11.8a.9.9 0 0 0 1.4.75L13 13.1v4.8a.9.9 0 0 0 1.4.75l8.3-5.9a.9.9 0 0 0 0-1.5L14.4 5.35A.9.9 0 0 0 13 6.1v4.8L5.4 5.35A.9.9 0 0 0 4 6.1z" transform="translate(-1 0)"/>',

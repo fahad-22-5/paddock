@@ -299,3 +299,29 @@ html[data-theme^="phosphor"] .c-editor .foot { border-top: 1px dashed var(--line
 @media (prefers-reduced-motion: reduce) {
   html[data-theme^="phosphor"] .conn-dot, html[data-theme^="phosphor"] .c-status .dot, html[data-theme^="phosphor"] .w-clock .time::after, html[data-theme^="phosphor"] .w-power .pending { animation: none; }
 }
+
+/* Window icons in the bottom bar, and their menu */
+html[data-theme^="phosphor"] .tb-strip { border-color: var(--line-2); }
+html[data-theme^="phosphor"] .tb-strip .tb-win { border-radius: var(--radius-sm); border: 1px solid transparent; transition: background 80ms; }
+html[data-theme^="phosphor"] .tb-strip .tb-win.front { background: var(--accent); border-color: var(--accent); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .tb-strip .tb-win.front img { filter: grayscale(1) brightness(0.2); }
+html[data-theme^="phosphor"] .tb-strip .tb-win.front .tb-ico.letter { color: var(--accent-ink); border-color: var(--accent-ink); }
+html[data-theme^="phosphor"] .tb-strip .tb-win.front .tb-ind { background: var(--accent-ink); }
+html[data-theme^="phosphor"] .tb-strip .tb-win.pressed, html[data-theme^="phosphor"] .tb-strip .tb-win.menu-open { background: var(--surface-3); border-color: var(--accent); }
+html[data-theme^="phosphor"] .tb-ico { border-radius: var(--radius-sm); }
+html[data-theme^="phosphor"] .tb-ico.letter { background: transparent; color: var(--text); border: 1px solid var(--line-2); }
+html[data-theme^="phosphor"] .tb-strip .tb-ind { border-radius: 0; height: 2px; }
+html[data-theme^="phosphor"] .tb-menu { border-radius: var(--radius); background: var(--bg); border: 1px solid var(--accent); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px var(--line-2), 0 0 24px rgb(var(--p) / 0.2); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-theme^="phosphor"] .tb-menu .tb-mh { border-bottom: 1px dashed var(--line-2); }
+html[data-theme^="phosphor"] .tb-menu .tb-mt b { font-weight: 500; text-shadow: var(--glow); }
+html[data-theme^="phosphor"] .tb-menu .tb-mi { border-radius: var(--radius-sm); text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
+html[data-theme^="phosphor"] .tb-menu .tb-mi.pressed, html[data-theme^="phosphor"] .tb-menu .tb-mi:hover, html[data-theme^="phosphor"] .tb-menu .tb-mi.pressed svg.i, html[data-theme^="phosphor"] .tb-menu .tb-mi:hover svg.i { background: var(--accent); color: var(--accent-ink); filter: none; }
+html[data-theme^="phosphor"] .tb-menu .tb-mi.danger, html[data-theme^="phosphor"] .tb-menu .tb-mi.danger svg.i { color: var(--danger); }
+html[data-theme^="phosphor"] .tb-menu .tb-sep { background: var(--line); }
+
+html[data-theme^="phosphor"] .tb-snd { border-radius: 0; background: var(--bg); color: var(--accent); box-shadow: 0 0 0 1px var(--line-2); }
+html[data-theme^="phosphor"] .tb-snd.muted { color: var(--danger); }
+html[data-theme^="phosphor"] .tb-strip .tb-win.front .tb-snd { background: var(--accent-ink); color: var(--accent); }
+html[data-theme^="phosphor"] .tb-hint { border-radius: var(--radius-sm); background: var(--bg); border-color: var(--line-2); color: var(--text-2); box-shadow: none;
+  text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 500; }
+html[data-theme^="phosphor"] .tb-hint.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: var(--glow); }

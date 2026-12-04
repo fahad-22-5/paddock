@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PORT, SETUP_PORT = 18765, 18766
 REQUIRED_TOPICS = ["config", "system", "notes"]
-SOFT_TOPICS = ["volume", "media", "clipboard", "power"]
+SOFT_TOPICS = ["volume", "media", "clipboard", "power", "windows"]
 failures: list[str] = []
 
 
@@ -131,6 +131,7 @@ async def run_checks(home: Path, proc: subprocess.Popen) -> int:
             ("actions", "create", {"type": "keys", "label": "Smoke keys", "keys": "ctrl+shift+m"}),
             ("notes", "save", {"text": "smoke test"}),
             ("macros", "key", {"key": "ctrl+alt+x"}),  # must be refused (not a plain key)
+            ("windows", "close", {"id": 1}),  # must be refused: not a window from the list
         ]
         for i, (mod, act, args) in enumerate(calls, 1):
             await ws.send(json.dumps({"type": "call", "t": token, "id": i, "mod": mod, "act": act, "args": args}))
@@ -165,6 +166,10 @@ async def run_checks(home: Path, proc: subprocess.Popen) -> int:
     check(created.get("ok") is True, "create a keyboard shortcut from a device")
     check(results.get(3, {}).get("ok") is True, "save notes")
     check(results.get(4, {}).get("ok") is False, "touchpad keyboard refuses key combos")
+    check(results.get(5, {}).get("ok") is False, "taskbar refuses a window that isn't listed", results.get(5, {}).get("error", ""))
+    if sys.platform == "win32":
+        items = (got.get("windows") or {}).get("items")
+        note(f"topic 'windows': {f'{len(items)} items in the bottom bar' if isinstance(items, list) else 'no data yet'}")
 
     # console
     st = console("GET", "/state")

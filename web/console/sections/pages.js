@@ -2,7 +2,7 @@
 // (drag in the preview) and move items. Saved straight to config.json; the dock updates live.
 import { h, icon, uid } from '/ui/js/core/dom.js';
 import { confirmDialog, promptDialog, toastError } from '/ui/js/core/ui.js';
-import { WIDGETS } from '/ui/js/widgets/index.js';
+import { WIDGETS, availableWidgets } from '/ui/js/widgets/index.js';
 import { savePages } from '../api.js';
 import { TYPES, art, head } from './common.js';
 import { openEditor } from './shortcuts.js';
@@ -58,7 +58,7 @@ export default {
 
     // ---- add controls ----
     const addWidget = h('select', null, h('option', { value: '' }, '+ Add widget…'),
-      Object.values(WIDGETS).map((w) => h('option', { value: w.type }, w.title)));
+      availableWidgets(data.modules).map((w) => h('option', { value: w.type }, w.title)));
     addWidget.onchange = () => {
       const w = WIDGETS[addWidget.value];
       if (!w) return;

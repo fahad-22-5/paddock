@@ -303,6 +303,7 @@ def create_console_router(dock: "PadDock") -> APIRouter:
             "autostart": autostart.is_enabled(),
             "cert_legacy": bool(s["https"]) and certs.legacy_ca(),
             "themes": themes.listing(),
+            "modules": (dock.ctx.info.get("modules") if dock.ctx else None) or [],
             "platform": PLATFORM, "words": WORDS,
             "config_path": str(CONFIG_PATH), "data_dir": str(DATA_DIR),
         }

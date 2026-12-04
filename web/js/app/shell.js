@@ -8,6 +8,7 @@ import * as edit from './editmode.js';
 import { openSettings } from './settings.js';
 import { startRepair } from './pairing.js';
 import { FullScreenMode } from './fullscreen.js';
+import { Taskbar } from './taskbar.js';
 import { accentFor, currentTheme, setAccent } from '../core/theme.js';
 
 const CONFIG_CACHE = 'paddock.config';
@@ -48,6 +49,7 @@ export class Shell {
     onTap(addPage, () => edit.addPage(this));
     this.addPageBtn = addPage;
     this.fullscreen = new FullScreenMode(this);
+    this.taskbar = new Taskbar(this.conn);
 
     this.bannerText = h('small', null, 'Reconnecting…');
     const retry = h('button', { class: 'btn primary' }, 'Retry');
@@ -62,6 +64,7 @@ export class Shell {
         this.pager,
         h('footer', { class: 'tabbar', onpointerdown: () => this.fullscreen.touchedBar() },
           this.tabs,
+          this.taskbar.el,
           h('div', { class: 'tools' }, h('span', { class: 'conn-dot', title: 'Connection' }),
             this.fullscreen.button, this.editBtn, settingsBtn))),
       this.fullscreen.handle,

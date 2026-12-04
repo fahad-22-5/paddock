@@ -1,9 +1,10 @@
 // Settings sheet: accent colour, keep-awake, weather location, paired devices.
-import { h, icon, onTap } from '../core/dom.js';
+import { h, icon, onTap, storage } from '../core/dom.js';
 import { confirmDialog, sheet, toast, toastError } from '../core/ui.js';
 import { setKeepAwake, wakeLockActive, wakeLockSupported, wakeLockWanted, onWakeLockChange } from '../core/wakelock.js';
 import { setToken, startRepair } from './pairing.js';
 import { THEME_NAMES, accentNote, currentTheme } from '../core/theme.js';
+import { TASKBAR_PREF } from './taskbar.js';
 
 const SWATCHES = ['#0a84ff', '#5e5ce6', '#bf5af2', '#ff375f', '#ff9f0a', '#ffd60a', '#30d158', '#64d2ff', '#ac8e68', '#8e8e93'];
 
@@ -53,7 +54,26 @@ export function openSettings(shell) {
         h('div', { class: 'list-row' }, icon('settings'),
           h('div', { class: 'grow' }, `Theme: ${THEME_NAMES[currentTheme()] || 'Classic'}`,
             h('small', null, 'Each device can have its own. Change it in the PC console under Devices.'))),
-        h('label', { class: 'list-row' }, icon('sun'), h('div', { class: 'grow' }, 'Keep screen on', awakeNote), awake)));
+        h('label', { class: 'list-row' }, icon('sun'), h('div', { class: 'grow' }, 'Keep screen on', awakeNote), awake),
+        (conn.server?.modules || []).includes('windows') && taskbarRow()));
+
+    function taskbarRow() {
+      const sw = h('input', { type: 'checkbox', class: 'switch', checked: storage.get(TASKBAR_PREF, true) !== false });
+      sw.addEventListener('change', () => { storage.set(TASKBAR_PREF, sw.checked); window.dispatchEvent(new Event('paddock-taskbar')); });
+      const importBtn = h('button', { class: 'btn' }, 'Import');
+      onTap(importBtn, async () => {
+        try {
+          const r = await conn.call('windows', 'import_pins', {});
+          toast(r.added ? `Pinned ${r.added} app${r.added === 1 ? '' : 's'} from the Windows taskbar.` : r.found ? 'Everything on the Windows taskbar is already pinned.' : 'Nothing is pinned to the Windows taskbar.');
+        } catch (e) { toastError(e); }
+      });
+      return [
+        h('label', { class: 'list-row' }, icon('taskbar'),
+          h('div', { class: 'grow' }, 'PC windows in the bottom bar', h('small', null, 'Tap to switch, swipe to maximise, minimise or snap, hold for more')), sw),
+        h('div', { class: 'list-row' }, icon('pin'),
+          h('div', { class: 'grow' }, 'Pinned apps', h('small', null, 'Copy the apps pinned to the Windows taskbar. Pin or unpin one by holding its icon.')), importBtn),
+      ];
+    }
 
     // --- weather
     const w = shell.config.weather || {};

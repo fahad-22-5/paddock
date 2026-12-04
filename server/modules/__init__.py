@@ -25,6 +25,7 @@ else:
     from .power import PowerModule
     from .touchpad import TouchpadModule
     from .volume import VolumeModule
+    from .windows import WindowsModule
 
 MODULES = [
     CoreModule,
@@ -40,3 +41,5 @@ MODULES = [
     PowerModule,
     TouchpadModule,
 ]
+if not IS_MAC:
+    MODULES.append(WindowsModule)  # the taskbar widget (Windows only for now)

@@ -14,6 +14,9 @@ import touchpad from './touchpad.js';
 
 const ALL = [clock, media, volume, system, notes, clipboard, power, touchpad];
 
+/** Widgets this PC can run (some need a feature only Windows has). `modules`: the server's list. */
+export const availableWidgets = (modules) => Object.values(WIDGETS).filter((w) => !w.requires || !modules || modules.includes(w.requires));
+
 export const WIDGETS = Object.fromEntries(ALL.map((w) => [w.type, w]));
 
 export function mountItem(el, item, ctx) {

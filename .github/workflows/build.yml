@@ -125,7 +125,7 @@ jobs:
           **Windows:** download **PadDock-Setup.exe** and run it (one click, no admin rights needed).
           Or use **PadDock-Portable.zip**: unzip it and run \`PadDock.exe\`.
 
-          **Mac:** download **PadDock-macOS.dmg** and drag PadDock to Applications.
+          **Mac:** still in the works. PadDock-macOS.dmg is an early preview, not ready for everyday use.
 
           Then follow the steps in the PadDock console to connect your tablet.
           NOTES

@@ -5,10 +5,8 @@ monitor, music controls, volume, app and folder shortcuts, keyboard macros, a cl
 bridge, a clock with weather, quick notes, power buttons and a touchpad. It all runs on
 your home Wi-Fi. Nothing goes to the cloud, and you don't need an account.
 
-> **Heads-up:** this is the first Mac version of PadDock. It's tested automatically on
-> macOS, but hasn't had much use on real Macs yet. If something doesn't work, note what
-> you did and what you saw (or take a screenshot), and send it back. The
-> [Troubleshooting](#troubleshooting) section covers the usual suspects.
+> **Work in progress:** the Mac version of PadDock is still being built and isn't ready
+> for everyday use yet. For now, PadDock is for Windows: see the [main README](README.md).
 
 ---
 

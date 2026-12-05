@@ -2,7 +2,7 @@
 
 **Turn an iPad (or any tablet or phone) into a touch dock for your PC.**
 
-PadDock is a small app that runs on your Windows PC or Mac. Your tablet opens it over your
+PadDock is a small app that runs on your Windows PC. Your tablet opens it over your
 home Wi-Fi and adds it to the Home Screen, where it runs full screen like a native app. You
 get a second, touch-first screen for the things you reach for all day: system stats, music,
 volume, app shortcuts, keyboard macros and a touchpad.
@@ -10,13 +10,12 @@ volume, app shortcuts, keyboard macros and a touchpad.
 You don't need an App Store app, an account or the cloud. Everything stays on your network.
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
-![macOS 13+](https://img.shields.io/badge/macOS-13%2B-555555)
+![macOS: in progress](https://img.shields.io/badge/macOS-in%20progress-555555)
 ![Works in Safari and Chrome](https://img.shields.io/badge/tablet-Safari%20%7C%20Chrome-1f8f5f)
 
 <p>
   <a href="https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20installer-0a84ff?style=for-the-badge&logo=windows"></a>
   <a href="https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Portable.zip"><img alt="Download portable" src="https://img.shields.io/badge/Download-Portable%20zip-444c5c?style=for-the-badge&logo=windows"></a>
-  <a href="https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-macOS.dmg"><img alt="Download for Mac" src="https://img.shields.io/badge/Download-macOS-444c5c?style=for-the-badge&logo=apple"></a>
 </p>
 
 ---
@@ -27,7 +26,6 @@ You don't need an App Store app, an account or the cloud. Everything stays on yo
 - [Install](#install)
   - [Windows: installer (recommended)](#windows-installer-recommended)
   - [Windows: portable](#windows-portable)
-  - [Mac](#mac)
 - [Set up your tablet](#set-up-your-tablet)
 - [Pair more devices](#pair-more-devices)
 - [Using the dock](#using-the-dock)
@@ -63,17 +61,18 @@ with a mouse.
 
 ## Install
 
-**You need:** a Windows 10/11 PC or a Mac (macOS 13+), and an iPad, iPhone or Android
-tablet or phone on the **same Wi-Fi**. Setting it all up takes about 5 minutes.
+**You need:** a Windows 10/11 PC, and an iPad, iPhone or Android tablet or phone on the
+**same Wi-Fi**. Setting it all up takes about 5 minutes.
 
 | | Download | |
 | --- | --- | --- |
 | **Windows (recommended)** | [**PadDock-Setup.exe**](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Setup.exe) | One click. Adds a Start menu entry and an uninstaller. |
 | Windows, no install | [PadDock-Portable.zip](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Portable.zip) | Unzip and run. Nothing is installed. |
-| Mac | [PadDock-macOS.dmg](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-macOS.dmg) | Drag to Applications. |
 
 All downloads are also on the [Releases page](https://github.com/fahad-22-5/paddock/releases).
 No admin rights, Python or other software needed.
+
+> **Mac:** a macOS version is still in the works and isn't ready for everyday use yet.
 
 ### Windows: installer (recommended)
 
@@ -106,18 +105,6 @@ Good to know:
 
 Same app, same console, nothing installed. To start it at login, right-click the tray
 icon → **Start at login**. To remove it, quit it from the tray and delete the folder.
-
-### Mac
-
-1. Download [**PadDock-macOS.dmg**](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-macOS.dmg), open it and drag
-   **PadDock** to **Applications**.
-2. Open it. The first time, macOS blocks it because it isn't signed with an Apple
-   developer ID yet: go to ** → System Settings → Privacy & Security**, click
-   **Open Anyway** next to PadDock, and open it again.
-3. Allow **Accessibility** when asked (for shortcuts, snippets and the touchpad).
-
-PadDock lives in the **menu bar**. The step-by-step [Mac guide](README-macOS.md) covers
-the permissions and what's different on a Mac.
 
 ---
 
@@ -234,9 +221,8 @@ websites open in your browser, can't use it.
 
 ## Customise with `config.json`
 
-Everything the console does is stored in `config.json`, in `%APPDATA%\PadDock` (on a
-Mac, `~/Library/Application Support/PadDock`). You can edit it by hand while PadDock
-runs; it's re-read when you save. The console's **Overview** has a button that opens it.
+Everything the console does is stored in `config.json`, in `%APPDATA%\PadDock`. You can
+edit it by hand while PadDock runs; it's re-read when you save. The console's **Overview** has a button that opens it.
 
 <details>
 <summary>Shortcut (<code>actions</code>) examples</summary>
@@ -352,12 +338,12 @@ PadDock can press keys and start programs on your PC, so it's locked down by def
 
 A Python server ([FastAPI](https://fastapi.tiangolo.com/) and Uvicorn, with WebSockets)
 runs on the PC and talks to Windows (psutil, Core Audio through pycaw, WinRT media
-controls, Win32) or macOS. It serves the dock and the console, which are plain JavaScript
-modules and CSS: no framework and no build step. A local certificate authority
-(cryptography) gives the dock HTTPS without any cloud service, and zeroconf announces
-`paddock.local` on the network. PyInstaller packages it as the installer, the portable
-app and the Mac app. GitHub Actions tests and builds it on Windows and macOS for every
-push, and publishes the downloads for each release.
+controls, Win32). It serves the dock and the console, which are plain JavaScript modules
+and CSS: no framework and no build step. A local certificate authority (cryptography)
+gives the dock HTTPS without any cloud service, and zeroconf announces `paddock.local` on
+the network. PyInstaller packages it as the installer and the portable app. GitHub
+Actions tests and builds it for every push, and publishes the downloads for each release.
+A macOS version is in progress.
 
 <details>
 <summary>Project layout</summary>
@@ -365,7 +351,7 @@ push, and publishes the downloads for each release.
 ```
 server/        the PC side: HTTP + WebSocket API, pairing and security, setup page, console API
   modules/     one file per feature (system, media, volume, launcher, macros, taskbar, …)
-  modules/mac/ the macOS versions
+  modules/mac/ the macOS versions (in progress)
 web/           the dock (js/app, js/widgets) and the PC console (console/)
 installer/     the Windows installer
 tools/         build and end-to-end smoke test

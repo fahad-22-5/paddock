@@ -167,13 +167,18 @@ class Installer:
 
 # ---- window ------------------------------------------------------------------
 def gui(existing: Path | None) -> None:
+    """One click: a big Install button. Where to install and the extras sit under Options."""
     import tkinter as tk
     from tkinter import filedialog, ttk
 
-    ctypes.windll.shcore.SetProcessDpiAwareness(1)
-    bg, fg, sub, accent = "#11141a", "#f3f5f9", "#9aa1b0", "#0a84ff"
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)
+    except Exception:
+        pass
+    bg, card, fg, sub, accent = "#11141a", "#1b1f28", "#f3f5f9", "#9aa1b0", "#0a84ff"
+    updating = (DEFAULT_DIR / "PadDock.exe").exists()
     root = tk.Tk()
-    root.title(f"Install {APP_NAME}")
+    root.title(f"{'Update' if updating else 'Install'} {APP_NAME}")
     root.configure(bg=bg)
     root.resizable(False, False)
     try:
@@ -186,16 +191,42 @@ def gui(existing: Path | None) -> None:
     style.map("TCheckbutton", background=[("active", bg)])
     style.configure("Horizontal.TProgressbar", troughcolor="#222733", background=accent, bordercolor=bg, lightcolor=accent, darkcolor=accent)
 
-    pad = {"padx": 28}
-    tk.Label(root, text=f"PadDock {__version__}", bg=bg, fg=fg, font=("Segoe UI Semibold", 20)).pack(anchor="w", pady=(24, 0), **pad)
-    tk.Label(root, text="Turn a tablet or phone into a touch dock for this PC.", bg=bg, fg=sub, font=("Segoe UI", 10)).pack(anchor="w", **pad)
+    pad = {"padx": 32}
+    width = 500
+    tk.Label(root, text=APP_NAME, bg=bg, fg=fg, font=("Segoe UI Semibold", 24)).pack(anchor="w", pady=(28, 0), **pad)
+    tk.Label(root, text="Turn your tablet or phone into a touch dock for this PC.", bg=bg, fg=sub,
+             font=("Segoe UI", 11)).pack(anchor="w", **pad)
 
-    tk.Label(root, text="Install to", bg=bg, fg=sub, font=("Segoe UI", 9)).pack(anchor="w", pady=(18, 2), **pad)
-    row = tk.Frame(root, bg=bg)
-    row.pack(fill="x", **pad)
+    install_btn = tk.Button(root, text=f"{'Update' if updating else 'Install'} {APP_NAME}", bg=accent, fg="white", relief="flat",
+                            activebackground="#3d9bff", activeforeground="white", disabledforeground="#d6e6ff",
+                            cursor="hand2", takefocus=0, bd=0, highlightthickness=0,
+                            font=("Segoe UI Semibold", 13), pady=10)
+    install_btn.pack(fill="x", pady=(24, 0), **pad)
+
+    # Import from a PadDock that ran from source (keeps paired devices and their certificate).
+    v_import = tk.BooleanVar(value=existing is not None and not has_pairings(USER_DIR))
+    import_dir = tk.StringVar(value=str(existing) if existing else "")
+    if updating:
+        caption = f"Version {__version__}. Your settings and paired devices are kept."
+    elif v_import.get():
+        caption = f"Version {__version__}. Your settings and paired devices from {existing} are brought along."
+    else:
+        caption = f"Version {__version__}. Installs for your Windows user only, so no admin rights are needed."
+    status = tk.Label(root, text=caption, bg=bg, fg=sub, font=("Segoe UI", 9), wraplength=width, justify="left")
+    status.pack(anchor="w", pady=(10, 0), **pad)
+    bar = ttk.Progressbar(root, mode="indeterminate", style="Horizontal.TProgressbar", length=width)
+
+    # ---- Options (folded away) ----
+    opts_link = tk.Label(root, text="Options  ▸", bg=bg, fg=sub, font=("Segoe UI", 9, "underline"), cursor="hand2")
+    opts_link.pack(anchor="w", pady=(14, 0), **pad)
+    opts = tk.Frame(root, bg=bg)
+
+    tk.Label(opts, text="Install to", bg=bg, fg=sub, font=("Segoe UI", 9)).pack(anchor="w", pady=(10, 2))
+    row = tk.Frame(opts, bg=bg)
+    row.pack(fill="x")
     target = tk.StringVar(value=str(DEFAULT_DIR))
-    entry = tk.Entry(row, textvariable=target, width=52, bg="#1b1f28", fg=fg, insertbackground=fg, relief="flat", font=("Segoe UI", 10))
-    entry.pack(side="left", ipady=6, fill="x", expand=True)
+    tk.Entry(row, textvariable=target, bg=card, fg=fg, insertbackground=fg, relief="flat",
+             font=("Segoe UI", 10)).pack(side="left", ipady=6, fill="x", expand=True)
 
     def browse():
         d = filedialog.askdirectory(initialdir=target.get(), title="Install PadDock to")
@@ -205,47 +236,41 @@ def gui(existing: Path | None) -> None:
     tk.Button(row, text="Browse…", command=browse, bg="#252a35", fg=fg, relief="flat", activebackground="#2e3442",
               activeforeground=fg, font=("Segoe UI", 10), padx=12).pack(side="left", padx=(8, 0), ipady=3)
 
-    opts = tk.Frame(root, bg=bg)
-    opts.pack(fill="x", pady=(16, 0), **pad)
     v_auto, v_desk, v_launch = tk.BooleanVar(value=True), tk.BooleanVar(value=True), tk.BooleanVar(value=True)
-    ttk.Checkbutton(opts, text="Start PadDock when I log in (runs in the tray)", variable=v_auto).pack(anchor="w", pady=2)
+    ttk.Checkbutton(opts, text="Start PadDock when I log in (it runs in the tray)", variable=v_auto).pack(anchor="w", pady=(10, 2))
     ttk.Checkbutton(opts, text="Create a desktop shortcut", variable=v_desk).pack(anchor="w", pady=2)
     ttk.Checkbutton(opts, text="Start PadDock when setup finishes", variable=v_launch).pack(anchor="w", pady=2)
 
-    # Import from a PadDock that ran from source (keeps paired devices and their certificate).
-    v_import = tk.BooleanVar(value=existing is not None and not has_pairings(USER_DIR))
-    import_dir = tk.StringVar(value=str(existing) if existing else "")
-    imp = tk.Frame(root, bg=bg)
-    imp.pack(fill="x", pady=(12, 0), **pad)
-    ttk.Checkbutton(imp, text="Import settings and paired devices from a PadDock folder:", variable=v_import).pack(anchor="w")
-    irow = tk.Frame(imp, bg=bg)
-    irow.pack(fill="x", pady=(4, 0))
-    tk.Entry(irow, textvariable=import_dir, width=52, bg="#1b1f28", fg=fg, insertbackground=fg, relief="flat",
-             font=("Segoe UI", 10)).pack(side="left", ipady=6, fill="x", expand=True)
+    if existing is not None:
+        ttk.Checkbutton(opts, text="Bring along settings and paired devices from:", variable=v_import).pack(anchor="w", pady=(10, 2))
+        irow = tk.Frame(opts, bg=bg)
+        irow.pack(fill="x")
+        tk.Entry(irow, textvariable=import_dir, bg=card, fg=fg, insertbackground=fg, relief="flat",
+                 font=("Segoe UI", 10)).pack(side="left", ipady=6, fill="x", expand=True)
 
-    def browse_import():
-        d = filedialog.askdirectory(initialdir=import_dir.get() or str(Path.home()), title="Your PadDock folder (with config.json and data)")
-        if d:
-            import_dir.set(d)
-            v_import.set(True)
+        def browse_import():
+            d = filedialog.askdirectory(initialdir=import_dir.get() or str(Path.home()), title="Your PadDock folder (with config.json and data)")
+            if d:
+                import_dir.set(d)
+                v_import.set(True)
 
-    tk.Button(irow, text="Browse…", command=browse_import, bg="#252a35", fg=fg, relief="flat", activebackground="#2e3442",
-              activeforeground=fg, font=("Segoe UI", 10), padx=12).pack(side="left", padx=(8, 0), ipady=3)
-    tk.Label(imp, text="Use the folder you ran start.bat from, so paired devices keep working without setting them up again.",
-             bg=bg, fg=sub, font=("Segoe UI", 9), wraplength=520, justify="left").pack(anchor="w", pady=(4, 0))
+        tk.Button(irow, text="Browse…", command=browse_import, bg="#252a35", fg=fg, relief="flat", activebackground="#2e3442",
+                  activeforeground=fg, font=("Segoe UI", 10), padx=12).pack(side="left", padx=(8, 0), ipady=3)
+    tk.Label(opts, text="Settings and paired devices are kept in " + str(USER_DIR), bg=bg, fg=sub, font=("Segoe UI", 9),
+             wraplength=width, justify="left").pack(anchor="w", pady=(10, 0))
 
-    status = tk.Label(root, text="Settings and pairings are kept in " + str(USER_DIR), bg=bg, fg=sub, font=("Segoe UI", 9), wraplength=520, justify="left")
-    status.pack(anchor="w", pady=(16, 6), **pad)
-    bar = ttk.Progressbar(root, mode="indeterminate", style="Horizontal.TProgressbar", length=520)
+    bottom = tk.Frame(root, bg=bg, height=26)
+    bottom.pack(fill="x")
 
-    btns = tk.Frame(root, bg=bg)
-    btns.pack(fill="x", pady=(8, 24), **pad)
-    install_btn = tk.Button(btns, text="Install", bg=accent, fg="white", relief="flat", activebackground="#3d9bff",
-                            activeforeground="white", font=("Segoe UI Semibold", 11), padx=26, pady=6)
-    install_btn.pack(side="right")
-    cancel_btn = tk.Button(btns, text="Cancel", command=root.destroy, bg="#252a35", fg=fg, relief="flat", activebackground="#2e3442",
-                           activeforeground=fg, font=("Segoe UI", 11), padx=18, pady=6)
-    cancel_btn.pack(side="right", padx=(0, 10))
+    def toggle_options(_e=None):
+        if opts.winfo_ismapped():
+            opts.pack_forget()
+            opts_link.config(text="Options  ▸")
+        else:
+            opts.pack(fill="x", before=bottom, **pad)
+            opts_link.config(text="Options  ▾")
+
+    opts_link.bind("<Button-1>", toggle_options)
 
     def say(text):
         root.after(0, lambda: status.config(text=text, fg=sub))
@@ -254,24 +279,32 @@ def gui(existing: Path | None) -> None:
         bar.stop()
         bar.pack_forget()
         if error:
-            status.config(text=f"Setup failed: {error}", fg="#ff453a")
-            install_btn.config(state="normal", text="Try again")
-            cancel_btn.config(state="normal")
+            status.config(text=f"Setup didn't finish: {error}", fg="#ff453a")
+            install_btn.config(state="normal", bg=accent, text="Try again")
+            opts_link.pack(anchor="w", pady=(14, 0), before=bottom, **pad)
             return
-        status.config(text=note or "PadDock is installed. Find it in the Start menu; it lives in the tray.",
-                      fg="#ff9f0a" if note else "#30d158")
-        install_btn.config(text="Close", state="normal", command=root.destroy)
-        cancel_btn.pack_forget()
+        if note:
+            status.config(text=note, fg="#ff9f0a")
+        elif v_launch.get():
+            status.config(text="PadDock is installed and starting. Its console opens in your browser and shows "
+                               "how to connect your tablet. Later, find PadDock in the tray or the Start menu.", fg="#30d158")
+        else:
+            status.config(text="PadDock is installed. Start it from the Start menu; it lives in the tray.", fg="#30d158")
+        install_btn.config(text="Done", state="normal", bg=accent, command=root.destroy)
+        root.bind("<Return>", lambda _e: root.destroy())
 
-    def go():
-        install_btn.config(state="disabled")
-        cancel_btn.config(state="disabled")
-        bar.pack(anchor="w", before=btns, **pad)
-        bar.start(12)
-        src = Path(import_dir.get().strip()) if v_import.get() and import_dir.get().strip() else None
+    def go(_e=None):
+        if str(install_btn["state"]) == "disabled" or install_btn["text"] == "Done":
+            return
+        src = Path(import_dir.get().strip()) if existing is not None and v_import.get() and import_dir.get().strip() else None
         if src and not has_settings(src):
             finished(None, f"No PadDock settings found in {src} (it should contain config.json or a data folder).")
             return
+        install_btn.config(state="disabled", bg="#2f6fb8", text="Installing…" if not updating else "Updating…")
+        opts.pack_forget()
+        opts_link.pack_forget()
+        bar.pack(anchor="w", pady=(12, 0), before=bottom, **pad)
+        bar.start(12)
         inst = Installer(Path(target.get()), v_auto.get(), v_desk.get(), True, True, src, v_launch.get(), log=say)
 
         def work():
@@ -284,6 +317,9 @@ def gui(existing: Path | None) -> None:
         threading.Thread(target=work, daemon=True).start()
 
     install_btn.config(command=go)
+    root.bind("<Return>", go)
+    root.minsize(width + 64, 0)
+    root.focus_force()
     root.mainloop()
 
 

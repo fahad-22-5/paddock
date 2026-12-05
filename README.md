@@ -11,20 +11,23 @@ You don't need an App Store app, an account or the cloud. Everything stays on yo
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-555555)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB)
-![Works in Safari and Chrome](https://img.shields.io/badge/device-Safari%20%7C%20Chrome-1f8f5f)
+![Works in Safari and Chrome](https://img.shields.io/badge/tablet-Safari%20%7C%20Chrome-1f8f5f)
+
+<p>
+  <a href="https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Setup.exe"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20installer-0a84ff?style=for-the-badge&logo=windows"></a>
+  <a href="https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Portable.zip"><img alt="Download portable" src="https://img.shields.io/badge/Download-Portable%20zip-444c5c?style=for-the-badge&logo=windows"></a>
+  <a href="https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-macOS.dmg"><img alt="Download for Mac" src="https://img.shields.io/badge/Download-macOS-444c5c?style=for-the-badge&logo=apple"></a>
+</p>
 
 ---
 
 ## Contents
 
 - [What it does](#what-it-does)
-- [Quick start](#quick-start)
-- [Install on Windows](#install-on-windows)
-  - [Option A: Installer (recommended)](#option-a-installer-recommended)
-  - [Option B: Portable](#option-b-portable-no-install)
-  - [Option C: From source](#option-c-from-source)
-- [Install on a Mac](#install-on-a-mac)
+- [Install](#install)
+  - [Windows: installer (recommended)](#windows-installer-recommended)
+  - [Windows: portable](#windows-portable)
+  - [Mac](#mac)
 - [Set up your tablet](#set-up-your-tablet)
 - [Pair more devices](#pair-more-devices)
 - [Using the dock](#using-the-dock)
@@ -33,7 +36,7 @@ You don't need an App Store app, an account or the cloud. Everything stays on yo
 - [Security](#security)
 - [Troubleshooting](#troubleshooting)
 - [Uninstall and reset](#uninstall-and-reset)
-- [For developers](#for-developers)
+- [How it's built](#how-its-built)
 
 ---
 
@@ -53,171 +56,68 @@ You don't need an App Store app, an account or the cloud. Everything stays on yo
 
 You can swipe between pages, rearrange tiles in edit mode, and pick a theme (Classic,
 Night Shift, Phosphor or Windows 11, with light and amber variants) and accent colour for
-each device. A management
-console on the PC lets you set up shortcuts, pages and devices with a mouse.
+each device. A management console on the PC lets you set up shortcuts, pages and devices
+with a mouse.
 
 ---
 
-## Quick start
+## Install
 
-1. **Install PadDock on the PC.** Use the installer or the portable zip from the
-   [**Releases** page](https://github.com/fahad-22-5/paddock/releases).
-2. **Scan the QR code** that the PadDock console shows, using the tablet's camera.
-3. **Follow the setup page on the tablet.** It walks you through three steps: trust the
-   PC, add PadDock to the Home Screen, and type the 6-digit code.
+**You need:** a Windows 10/11 PC or a Mac (macOS 13+), and an iPad, iPhone or Android
+tablet or phone on the **same Wi-Fi**. Setting it all up takes about 5 minutes.
 
-That's it. The rest of this page explains each step in detail.
+| | Download | |
+| --- | --- | --- |
+| **Windows (recommended)** | [**PadDock-Setup.exe**](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Setup.exe) | One click. Adds a Start menu entry and an uninstaller. |
+| Windows, no install | [PadDock-Portable.zip](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Portable.zip) | Unzip and run. Nothing is installed. |
+| Mac | [PadDock-macOS.dmg](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-macOS.dmg) | Drag to Applications. |
 
-**What you need:**
-- A **Windows 10/11** PC or a **Mac with macOS 13+**
-- An **iPad, iPhone or Android** tablet or phone (Safari or Chrome)
-- Both on the **same Wi-Fi** (not a guest network)
-- About 10 minutes for the first setup
+All downloads are also on the [Releases page](https://github.com/fahad-22-5/paddock/releases).
+No admin rights, Python or other software needed.
 
----
+### Windows: installer (recommended)
 
-## Install on Windows
+1. Download [**PadDock-Setup.exe**](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Setup.exe) and open it.
+2. Click **Install PadDock**. That's it.
 
-There are three ways to run PadDock on Windows. All of them look and work the same once
-they're running. You don't need Python for options A and B.
+PadDock starts by itself, and its console opens in your browser to walk you through
+connecting your tablet ([details below](#set-up-your-tablet)).
 
-| | Installer | Portable | From source |
-| --- | --- | --- | --- |
-| Download | `PadDock-Setup-1.0.0.exe` | `PadDock-1.0.0-portable.zip` | this repository |
-| Needs Python | No | No | Yes (3.10+) |
-| Needs admin rights | No | No | No |
-| Start menu and uninstaller | Yes | No | No |
-| Best for | Most people | Trying it out, USB stick, locked-down PCs | Developers |
+> **"Windows protected your PC"?** PadDock isn't code-signed yet, so SmartScreen warns
+> about new downloads. Click **More info → Run anyway**.
+>
+> **Firewall prompt?** When Windows asks about PadDock, tick **Private networks** and
+> click **Allow**, so your tablet can reach it.
 
-### Option A: Installer (recommended)
+Good to know:
+- PadDock lives in the **system tray** (the ^ next to the clock) and starts when you log
+  in. Click the icon to open the console.
+- **Update:** download the new `PadDock-Setup.exe` and click **Update PadDock**. Your
+  settings and paired devices are kept.
+- Want a different folder, no desktop shortcut or no start at login? Click **Options**
+  in the installer before installing.
 
-1. **Download** `PadDock-Setup-1.0.0.exe` from the
-   [Releases page](https://github.com/fahad-22-5/paddock/releases).
-2. **Run it.** The installer isn't code-signed, so Windows SmartScreen may say
-   *"Windows protected your PC"*. Click **More info → Run anyway**.
-3. **Choose your options.** PadDock installs for your Windows user only, into
-   `%LOCALAPPDATA%\Programs\PadDock`, so it needs no admin rights. You can tick:
-   - **Start PadDock when I log in.** It runs quietly in the tray.
-   - **Create a desktop shortcut.**
-   - **Import settings and paired devices** (only if you ran PadDock from source
-     before). Your layout, shortcuts, notes, pairings and certificate are copied over,
-     so your tablet keeps working without being set up again.
-   - **Start PadDock when setup finishes.**
-4. **Allow it through the firewall.** The first time PadDock starts, Windows Firewall
-   asks about **PadDock**. Tick **Private networks** and click **Allow**. If your Wi-Fi
-   is set to *Public*, see [Troubleshooting](#troubleshooting).
-5. **The PadDock console opens in your browser** with a *Set up your first device* card.
-   Continue with [Set up your tablet](#set-up-your-tablet).
+### Windows: portable
 
-**Living with it:**
-- PadDock runs in the **system tray** (the ^ area next to the clock). Click the icon to
-  open the console. Right-click it for **Show pairing code**, **Start at login** and
-  **Quit PadDock**.
-- Starting PadDock from the Start menu while it's already running just opens the console.
-- Your settings, pairings, certificates, notes and logs are kept in **`%APPDATA%\PadDock`**.
-- **Update:** download and run the newer installer. It replaces the old version in place
-  and keeps your settings.
-- **Uninstall:** *Settings → Apps → Installed apps → PadDock → Uninstall*. It asks
-  whether to keep your settings.
+1. Download [**PadDock-Portable.zip**](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-Portable.zip).
+2. Right-click it → **Extract All…**, and pick a folder you'll keep (for example
+   `C:\Tools`).
+3. Open the `PadDock` folder and double-click **PadDock.exe**.
 
-<details>
-<summary>Silent install (for scripts)</summary>
+Same app, same console, nothing installed. To start it at login, right-click the tray
+icon → **Start at login**. To remove it, quit it from the tray and delete the folder.
 
-```powershell
-PadDock-Setup-1.0.0.exe --silent [--dir PATH] [--no-autostart] [--no-desktop] [--no-launch]
-```
-</details>
+### Mac
 
-### Option B: Portable (no install)
+1. Download [**PadDock-macOS.dmg**](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-macOS.dmg), open it and drag
+   **PadDock** to **Applications**.
+2. Open it. The first time, macOS blocks it because it isn't signed with an Apple
+   developer ID yet: go to ** → System Settings → Privacy & Security**, click
+   **Open Anyway** next to PadDock, and open it again.
+3. Allow **Accessibility** when asked (for shortcuts, snippets and the touchpad).
 
-1. **Download** `PadDock-1.0.0-portable.zip` from the
-   [Releases page](https://github.com/fahad-22-5/paddock/releases).
-2. **Unzip it** to a folder you'll keep, for example `C:\Tools\PadDock` or a USB stick.
-   Right-click the zip → **Extract All…**. Don't run it from inside the zip.
-3. **Double-click `PadDock.exe`** in the `PadDock` folder. If SmartScreen warns you,
-   click **More info → Run anyway**.
-4. **Allow it through the firewall**: tick **Private networks** and click **Allow**.
-5. **The console opens in your browser.** Continue with
-   [Set up your tablet](#set-up-your-tablet).
-
-**Good to know:**
-- The portable version is the same app as the installed one, without a Start menu
-  entry or uninstaller. It also lives in the tray.
-- Settings are still kept in `%APPDATA%\PadDock`, so you can swap between the portable
-  and installed versions and keep your setup. To keep settings next to the app instead
-  (for a USB stick), set the `PADDOCK_HOME` environment variable to a folder of your
-  choice.
-- To start it at login, right-click the tray icon → **Start at login**. If you move
-  the folder later, turn this off and on again.
-- To remove it, quit it from the tray and delete the folder (and `%APPDATA%\PadDock` if
-  you want your settings gone too).
-
-### Option C: From source
-
-You need **Python 3.10 or newer** from [python.org](https://www.python.org/downloads/).
-While installing Python, tick **"Add python.exe to PATH"**.
-
-1. Clone or download this repository to a permanent folder, for example `C:\PadDock`:
-
-   ```powershell
-   git clone https://github.com/fahad-22-5/paddock.git C:\PadDock
-   ```
-
-2. Double-click **`setup.bat`**. It creates a virtual environment (`.venv`), installs
-   the dependencies and creates `config.json`. At the end it offers to start PadDock at
-   login and to start it now.
-3. Start PadDock with one of these:
-   - **`start.bat`**: runs in a console window that shows the address, the setup page
-     and a QR code
-   - **`start-tray.bat`**: runs in the background with a tray icon
-   - **`console.bat`**: opens the PC console
-4. When Windows Firewall asks about **Python**, tick **Private networks** and click
-   **Allow**.
-
-When running from source, settings and data live in the project folder (`config.json`
-and `data/`), which git ignores.
-
-Useful flags: `start.bat --http` (plain HTTP, for quick tests) and
-`start.bat --reset-pairing` (forget every paired device).
-
-To build the installer and portable zip yourself, run **`build.bat`** after
-`setup.bat`. They appear in `dist\`.
-
----
-
-## Install on a Mac
-
-PadDock runs on macOS 13 (Ventura) or newer, Apple Silicon or Intel, with the same dock,
-console and pairing as on Windows.
-
-**New to PadDock on a Mac? Follow the step-by-step [Mac guide](README-macOS.md).** In short:
-
-- **App:** open `PadDock-1.0.0-macos.dmg` and drag **PadDock** to Applications. The first
-  time, right-click PadDock → **Open** → **Open** (the app isn't signed with an Apple
-  developer ID). It lives in the **menu bar**.
-- **From source:** `./setup.sh`, then `./start.sh` (Terminal) or `./start-tray.sh`
-  (menu bar).
-- Grant **Accessibility** when asked (for shortcuts, snippets and the touchpad).
-
-<details>
-<summary>What's different on a Mac</summary>
-
-| Feature | On macOS |
-| --- | --- |
-| Now playing | Spotify and Apple Music work out of the box. For every app, including browsers, run `brew install media-control`. |
-| Volume | Master volume and mute. macOS has no per-app volume without a third-party audio driver. |
-| System monitor | CPU, memory, disks, network and GPU load. GPU temperature isn't available without admin rights. |
-| Launcher | Apps by bundle id (`com.apple.Safari`) or `.app` path, files, folders, links and zsh commands. |
-| Keyboard shortcuts | Use `cmd` (or `win`, which means the same). `option` = `alt`. |
-| Taskbar, top processes | Windows only. |
-| Settings folder | `~/Library/Application Support/PadDock` |
-
-| Permission prompt | Why |
-| --- | --- |
-| Accept incoming network connections | The tablet connects to the Mac |
-| **Accessibility** | Keyboard shortcuts, text snippets, the touchpad and Lock |
-| Control Spotify / Music / System Events | Now playing, restart and shut down |
-</details>
+PadDock lives in the **menu bar**. The step-by-step [Mac guide](README-macOS.md) covers
+the permissions and what's different on a Mac.
 
 ---
 
@@ -313,8 +213,8 @@ the console under *Devices*.
 ## The PC console
 
 The console is a management page that runs in your browser on the PC. Open it by
-clicking the tray icon (or **Open PadDock console** in its menu), or with `console.bat`
-when running from source.
+clicking the tray icon (or **Open PadDock console** in its menu), or by starting PadDock
+from the Start menu while it's running.
 
 | Section | What you can do |
 | --- | --- |
@@ -327,16 +227,16 @@ when running from source.
 Changes appear on your devices immediately.
 
 The console only answers on the PC itself (`127.0.0.1`) and needs a secret key that the
-tray icon and `console.bat` pass along for you. Other devices on your network, and
+tray icon passes along for you. Other devices on your network, and
 websites open in your browser, can't use it.
 
 ---
 
 ## Customise with `config.json`
 
-Everything the console does is stored in `config.json` (in `%APPDATA%\PadDock` for the
-app, or the project folder from source). You can edit it by hand while PadDock runs;
-it's re-read when you save. `config.example.json` has a complete example.
+Everything the console does is stored in `config.json`, in `%APPDATA%\PadDock` (on a
+Mac, `~/Library/Application Support/PadDock`). You can edit it by hand while PadDock
+runs; it's re-read when you save. The console's **Overview** has a button that opens it.
 
 <details>
 <summary>Shortcut (<code>actions</code>) examples</summary>
@@ -417,7 +317,7 @@ PadDock can press keys and start programs on your PC, so it's locked down by def
 | Keeps asking for the pairing code | You paired in Safari but opened the Home Screen app (or the other way round). Pair inside the app you use. |
 | `paddock.local` doesn't open | The setup page detects this and offers the IP address instead. Some routers block the name lookup; use the IP address there. |
 | PC's IP address changed | Nothing to do if you use `paddock.local`. Otherwise re-add the Home Screen icon, or give the PC a fixed IP in your router. |
-| *Disconnected* right after installing the app | The app started with fresh settings, so the tablet's pairing is unknown. Run the installer again and tick **Import settings and paired devices**, or tap **Re-pair** on the tablet. |
+| *Disconnected* after reinstalling | The tablet's pairing is unknown to the new install. Tap **Re-pair** on the tablet and enter a new code. |
 | Old version after an update | Close PadDock from the app switcher on the tablet and reopen it. |
 | Screen still turns off | Keep-screen-on needs HTTPS. iPad and iPhone only allow it while PadDock is in front. |
 | Shortcuts don't reach some windows | Windows blocks keys and clicks sent to apps running **as administrator**, unless PadDock runs as administrator too. |
@@ -430,12 +330,12 @@ PadDock can press keys and start programs on your PC, so it's locked down by def
 ## Uninstall and reset
 
 **On the PC**
-- **Installer version:** *Settings → Apps → Installed apps → PadDock → Uninstall*.
-- **Portable or from source:** quit PadDock from the tray and delete the folder.
-- To also remove your settings and pairings, delete `%APPDATA%\PadDock` (installer and
-  portable) or `config.json` and `data\` (from source).
-- To forget every paired device but keep your layout: **Devices** in the console, or
-  `start.bat --reset-pairing` from source.
+- **Installed:** *Settings → Apps → Installed apps → PadDock → Uninstall*. It asks
+  whether to keep your settings.
+- **Portable:** quit PadDock from the tray and delete its folder.
+- To also remove your settings and pairings, delete `%APPDATA%\PadDock`.
+- To forget every paired device but keep your layout, remove them in the console's
+  **Devices**.
 
 **On an iPad or iPhone**
 1. In PadDock, *⋯ → Settings → Paired devices → Unpair* (or remove the device in the
@@ -448,104 +348,29 @@ PadDock can press keys and start programs on your PC, so it's locked down by def
 
 ---
 
-## For developers
+## How it's built
 
-**Built with:** Python, [FastAPI](https://fastapi.tiangolo.com/) and Uvicorn
-(HTTP + WebSockets), psutil, pycaw and WinRT (Windows audio and media), pynput,
-cryptography (the local certificate authority), zeroconf (mDNS), pystray. The dock and
-console are plain JavaScript ES modules and CSS, with no build step and no framework.
-Packaged with PyInstaller.
+A Python server ([FastAPI](https://fastapi.tiangolo.com/) and Uvicorn, with WebSockets)
+runs on the PC and talks to Windows (psutil, Core Audio through pycaw, WinRT media
+controls, Win32) or macOS. It serves the dock and the console, which are plain JavaScript
+modules and CSS: no framework and no build step. A local certificate authority
+(cryptography) gives the dock HTTPS without any cloud service, and zeroconf announces
+`paddock.local` on the network. PyInstaller packages it as the installer, the portable
+app and the Mac app. GitHub Actions tests and builds it on Windows and macOS for every
+push, and publishes the downloads for each release.
 
 <details>
 <summary>Project layout</summary>
 
 ```
-server/                 Python (FastAPI + Uvicorn)
-  main.py               start-up, LAN binding, banner and QR code, restart on IP change
-  app.py                HTTP + WebSocket endpoints, LAN-only filter, auth
-  hub.py                WebSocket clients, topics, message protocol
-  security.py           pairing window, codes, lockouts and device tokens
-  certs.py              local HTTPS certificate authority
-  setup_site.py         plain-HTTP setup page and certificate download (port 8766)
-  setup_page.py         the setup and pairing page templates
-  console.py            the PC console API (loopback only, needs the console key)
-  tray.py, autostart.py tray icon and start at login
-  modules/              one file per feature: system, media, volume, launcher, macros,
-                        toggles, windows (taskbar), processes, weather, notes, clipboard,
-                        power, touchpad; mac/ holds the macOS versions
-web/                    the device app (no build step)
-  js/core/              connection and reconnect, wake lock, dialogs, helpers
-  js/app/               shell, edit mode, settings, pairing, taskbar, mixer, keyboard
-  js/widgets/           one file per widget, plus the registry (index.js)
-  console/              the PC console
-installer/setup.py      the Windows installer
-tools/build.py          builds the Windows installer and portable zip, or the Mac .app/.dmg
-tools/smoke_test.py     end-to-end test: starts PadDock, pairs, checks the API and console
-tests/                  logic tests (run on any system)
-.github/workflows/      tests and builds on Windows and macOS for every push
+server/        the PC side: HTTP + WebSocket API, pairing and security, setup page, console API
+  modules/     one file per feature (system, media, volume, launcher, macros, taskbar, …)
+  modules/mac/ the macOS versions
+web/           the dock (js/app, js/widgets) and the PC console (console/)
+installer/     the Windows installer
+tools/         build and end-to-end smoke test
+tests/         logic tests
 ```
-</details>
-
-**Run the tests:**
-
-```powershell
-.venv\Scripts\python tests\test_security.py
-```
-
-```powershell
-.venv\Scripts\python tools\smoke_test.py
-```
-
-Every file in `tests/` runs on its own the same way. GitHub Actions runs them all, builds
-the Windows and Mac apps, and smoke-tests the built apps on every push.
-
-**Build the app:** `build.bat` (Windows) or `./build.sh` (Mac). The output is in `dist/`.
-
-<details>
-<summary>Adding a widget</summary>
-
-1. **Server (only if it needs data from the PC).** Create `server/modules/mything.py`:
-
-   ```python
-   from .base import Module, action
-
-   class MyThingModule(Module):
-       name = "mything"
-
-       async def start(self):
-           # Publish every 2 s, but only while a widget is subscribed.
-           self.spawn(self.poll("mything", 2.0, self.sample))
-
-       async def sample(self):
-           return {"value": 42}
-
-       @action
-       async def do_something(self, args, client):
-           return True
-   ```
-
-   Then add it to `MODULES` in `server/modules/__init__.py`.
-
-2. **Front end.** Create `web/js/widgets/mything.js`:
-
-   ```js
-   import { h, css } from '../core/dom.js';
-   css(`.w-mything { display: grid; place-items: center; font-size: 40px; }`);
-   export default {
-     type: 'mything', title: 'My thing', description: 'Does a thing', icon: 'bolt',
-     sizes: [[2, 2], [4, 2]],                     // [columns, rows]; the first is the default
-     mount(card, ctx) {
-       const el = h('div', null, '…');
-       card.append(el);
-       ctx.subscribe('mything', (d) => { el.textContent = d.value; });
-       // ctx.call('mything', 'do_something', {...}) returns a Promise
-       return { destroy() {} };
-     },
-   };
-   ```
-
-   Then add it to `ALL` in `web/js/widgets/index.js`. It now appears under **+ Add** in
-   edit mode.
 </details>
 
 ---

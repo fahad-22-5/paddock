@@ -89,3 +89,48 @@ jobs:
           { echo '### Windows report'; echo '```'; tail -c 60000 report.txt 2>/dev/null; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           # Also as annotations, which show on the run page without opening the logs.
           python tools/ci_report.py report.txt
+
+  # Push a tag like v1.0.0 to publish a release. The downloads get fixed names, so the README
+  # can link straight to the newest one: .../releases/latest/download/PadDock-Setup.exe
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag matches the app version
+        run: |
+          v=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' server/__init__.py)
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match the version in server/__init__.py ($v)"; exit 1
+          fi
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Name the downloads
+        run: |
+          mkdir release
+          cp artifacts/PadDock-windows/PadDock-Setup-*.exe release/PadDock-Setup.exe
+          cp artifacts/PadDock-windows/PadDock-*-portable.zip release/PadDock-Portable.zip
+          cp artifacts/PadDock-macos/*-macos.dmg release/PadDock-macOS.dmg
+          ls -la release
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<NOTES
+          **Windows:** download **PadDock-Setup.exe** and run it (one click, no admin rights needed).
+          Or use **PadDock-Portable.zip**: unzip it and run \`PadDock.exe\`.
+
+          **Mac:** download **PadDock-macOS.dmg** and drag PadDock to Applications.
+
+          Then follow the steps in the PadDock console to connect your tablet.
+          NOTES
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" release/* --title "PadDock ${GITHUB_REF_NAME#v}" --notes-file notes.md --generate-notes
+          fi

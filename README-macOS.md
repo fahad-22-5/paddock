@@ -18,17 +18,14 @@ your home Wi-Fi. Nothing goes to the cloud, and you don't need an account.
 - A **tablet or phone** on the **same Wi-Fi** as the Mac: an iPad, iPhone or Android device
 - About 10 minutes for the first setup
 
-There are two ways to install it. **Option A** is easiest.
-
 ---
 
-## Option A: install the app (easiest)
+## Install PadDock
 
-### 1. Get PadDock
+### 1. Download it
 
-You'll get a file called **`PadDock-1.0.0-macos.dmg`**, either directly from the person
-who sent you this, or from the repository's **Actions** tab on GitHub (the newest green
-run → **PadDock-macos** → unzip it).
+Download **[PadDock-macOS.dmg](https://github.com/fahad-22-5/paddock/releases/latest/download/PadDock-macOS.dmg)**
+(also on the [Releases page](https://github.com/fahad-22-5/paddock/releases)).
 
 ### 2. Install it
 
@@ -75,38 +72,6 @@ Now set up your tablet or phone: see [Connect your tablet or phone](#connect-you
 
 ---
 
-## Option B: run it from the source code (for the curious)
-
-Use this if you'd rather not run an unsigned app, or want to change things.
-
-1. **Install Homebrew** if you don't have it. Paste the command from [brew.sh](https://brew.sh)
-   into **Terminal**.
-2. **Install Python:**
-   ```bash
-   brew install python
-   ```
-3. **Get the PadDock folder.** Either:
-   - Download it from GitHub (**Code → Download ZIP**), unzip it, and move the folder
-     somewhere permanent, e.g. your home folder.
-   - Or, with git: `git clone https://github.com/fahad-22-5/paddock.git` (you need access
-     to the repository).
-4. In Terminal, go into the folder and run the setup:
-   ```bash
-   cd ~/paddock          # or wherever you put it
-   ./setup.sh
-   ```
-   It installs everything PadDock needs into the folder itself (`.venv`), and asks whether
-   to start PadDock at login and whether to start it now.
-5. Later, start it with:
-   - `./start.sh`: runs in this Terminal window and shows the address, pairing code and
-     QR code. Close the window or press Ctrl+C to stop.
-   - `./start-tray.sh`: runs in the background with the menu bar icon
-   - `./console.sh`: opens the settings console in your browser
-
-> If `./setup.sh` says "permission denied", run `chmod +x *.sh` once.
-
----
-
 ## Allow what macOS asks for
 
 macOS asks for a few permissions as you start using PadDock. They're all needed for
@@ -119,8 +84,7 @@ features you'll use:
 | *"PadDock wants access to control Spotify / Music / System Events"* | **OK** | Showing what's playing, and the Restart / Shut down buttons |
 
 You can change these later in ** → System Settings → Privacy & Security**:
-- **Accessibility:** turn on **PadDock**. Running from source? Turn on **Terminal**
-  instead, or whichever app you started it from.
+- **Accessibility:** turn on **PadDock**.
 - **Automation:** PadDock → Spotify / Music / System Events.
 - The firewall setting is under *System Settings → Network → Firewall → Options*.
 
@@ -234,15 +198,14 @@ brew install media-control
 | **"This connection is not private"** | The certificate isn't trusted yet. Do all of [step 2](#2-install-the-security-certificate) again, especially *Certificate Trust Settings*. |
 | **The setup page doesn't open on the device** | Check the Mac's firewall allows PadDock (*System Settings → Network → Firewall → Options*), and both devices are on the same Wi-Fi. Some routers isolate devices; try another network. |
 | **`paddock.local` doesn't open** | Use the IP address shown in the console instead (e.g. `https://192.168.1.23:8765`). The setup page also offers it. |
-| **Keyboard shortcuts / touchpad / Lock do nothing** | Switch on PadDock (or Terminal) under *Privacy & Security → Accessibility*. If it's already on, switch it off and on again, then restart PadDock. |
+| **Keyboard shortcuts / touchpad / Lock do nothing** | Switch on PadDock under *Privacy & Security → Accessibility*. If it's already on, switch it off and on again, then restart PadDock. |
 | **Music shows "Nothing playing"** | Spotify and Music need the *Automation* permission (*Privacy & Security → Automation → PadDock*). For other apps: `brew install media-control`, then restart PadDock. |
 | **"PadDock is damaged and can't be opened"** | Run `xattr -dr com.apple.quarantine /Applications/PadDock.app` in Terminal, then open it again. |
 | **"Port in use" or PadDock won't start** | It's probably already running; look for the menu bar icon. Or quit any other copy and try again. |
 | **Asked to pair again** | Pairing lasts until you remove the device or reset its browser data. If the address changed (new Wi-Fi), re-add the Home Screen icon from the new address and pair again. |
 
 **Logs:** if you send a problem report, include the log file:
-- App: `~/Library/Application Support/PadDock/data/paddock.log`
-- From source: `data/paddock.log` in the PadDock folder, or the Terminal output
+`~/Library/Application Support/PadDock/data/paddock.log`
 
 To open the app's settings folder in Finder: **Go → Go to Folder…**, then paste
 `~/Library/Application Support/PadDock`.

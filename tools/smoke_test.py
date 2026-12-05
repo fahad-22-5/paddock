@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PORT, SETUP_PORT = 18765, 18766
 REQUIRED_TOPICS = ["config", "system", "notes"]
-SOFT_TOPICS = ["volume", "media", "clipboard", "power", "windows"]
+SOFT_TOPICS = ["volume", "media", "clipboard", "power", "windows", "processes"]
 failures: list[str] = []
 
 
@@ -113,11 +113,40 @@ async def run_checks(home: Path, proc: subprocess.Popen) -> int:
         try:
             return json.loads(urllib.request.urlopen(req, context=ctx).read())
         except urllib.error.HTTPError as e:
-            return {"error": e.code}
+            try:
+                return {"error": e.code, **json.loads(e.read())}
+            except ValueError:
+                return {"error": e.code}
 
     token = pair("Smoke").get("token")
     check(bool(token), "pairing with the code from the console")
-    check(pair("smoke").get("error") == 403, "a second device can't reuse the same name")
+    closed = pair("Another")
+    check(closed.get("error") == 403 and "isn't open" in closed.get("detail", "") and not console("GET", "/rev")["pairing"]["open"],
+          "pairing closes after a device pairs (one device per opening)")
+    opened = console("POST", "/pairing/open", {})
+    check(opened.get("open") is True and 100 < opened.get("left", 0) <= 120, "Pair a device opens pairing for 2 minutes",
+          f"{opened.get('left')} s")
+    # The tray page opens pairing only for the tray / its own button, not for another website.
+    req = urllib.request.Request(f"http://127.0.0.1:{SETUP_PORT}/local/pairing?open=1", headers={"sec-fetch-site": "cross-site"})
+    code_before = console("GET", "/rev")["pairing_code"]
+    console("POST", "/pairing/close")
+    with urllib.request.urlopen(req, timeout=10) as r:
+        cross_site_page = r.read().decode("utf-8")
+    check(not console("GET", "/rev")["pairing"]["open"] and "Pairing is closed" in cross_site_page,
+          "another website can't open pairing through the tray page")
+    console("POST", "/pairing/open", {})
+    check(console("GET", "/rev")["pairing_code"] != code_before, "reopening pairing makes a fresh code")
+    again = pair("smoke")
+    check(again.get("error") == 403 and again.get("suggest") == "smoke 2", "a second device can't reuse the same name, and gets a free one",
+          again.get("suggest", ""))
+
+    # first-run setup site (plain HTTP): the guided page and its icon
+    with urllib.request.urlopen(f"http://127.0.0.1:{SETUP_PORT}/", timeout=10) as r:
+        setup_html = r.read().decode("utf-8")
+    with urllib.request.urlopen(f"http://127.0.0.1:{SETUP_PORT}/icon.png", timeout=10) as r:
+        icon_ok = r.headers.get("content-type") == "image/png"
+    check('id="s-trust"' in setup_html and "{{" not in setup_html and icon_ok, "setup page guides through trust and Home Screen")
+    check(console("GET", "/rev").get("setup", {}).get("paired", 0) > 0, "console sees the device's setup progress")
 
     # WebSocket topics and calls
     import websockets
@@ -132,6 +161,9 @@ async def run_checks(home: Path, proc: subprocess.Popen) -> int:
             ("notes", "save", {"text": "smoke test"}),
             ("macros", "key", {"key": "ctrl+alt+x"}),  # must be refused (not a plain key)
             ("windows", "close", {"id": 1}),  # must be refused: not a window from the list
+            ("macros", "press", {"key": "a"}),  # keyboard drawer: a bare letter is refused
+            ("macros", "press", {"key": "d", "mods": ["win"]}),  # keyboard drawer: Win combos are refused
+            ("toggles", "set_state", {"id": "nope", "on": True}),  # unknown toggle is refused
         ]
         for i, (mod, act, args) in enumerate(calls, 1):
             await ws.send(json.dumps({"type": "call", "t": token, "id": i, "mod": mod, "act": act, "args": args}))
@@ -167,9 +199,15 @@ async def run_checks(home: Path, proc: subprocess.Popen) -> int:
     check(results.get(3, {}).get("ok") is True, "save notes")
     check(results.get(4, {}).get("ok") is False, "touchpad keyboard refuses key combos")
     check(results.get(5, {}).get("ok") is False, "taskbar refuses a window that isn't listed", results.get(5, {}).get("error", ""))
+    check(results.get(6, {}).get("ok") is False and results.get(7, {}).get("ok") is False,
+          "keyboard drawer refuses bare letters and Win combos", results.get(7, {}).get("error", ""))
+    check(results.get(8, {}).get("ok") is False, "an unknown on/off toggle is refused", results.get(8, {}).get("error", ""))
     if sys.platform == "win32":
         items = (got.get("windows") or {}).get("items")
         note(f"topic 'windows': {f'{len(items)} items in the bottom bar' if isinstance(items, list) else 'no data yet'}")
+        procs = got.get("processes") or {}
+        check(bool(procs.get("cpu")) and bool(procs.get("mem")), "top processes by CPU and memory",
+              f"{len(procs.get('mem') or [])} apps, top: {[r.get('name') for r in (procs.get('mem') or [])[:3]]}")
 
     # console
     st = console("GET", "/state")

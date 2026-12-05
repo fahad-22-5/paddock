@@ -86,7 +86,7 @@ export default {
     main.append(
       head('Settings', null),
       h('div', { class: 'c-cards' },
-        card('Appearance', 'sun', swatches, h('div', { class: 'c-muted' }, 'The accent colour of the dock app and this console. Night Shift and Windows 11 keep their own colour unless you pick one here; Phosphor always uses its own.'),
+        card('Appearance', 'sun', swatches, h('div', { class: 'c-muted' }, 'The default accent for devices that haven’t picked their own (each device can, in its Settings or under Devices here), and for this console.'),
           h('label', { class: 'c-row' }, h('div', { class: 'c-grow' }, h('b', null, 'Console theme'),
             h('div', { class: 'c-muted' }, 'For this console. Each device has its own theme under Devices.')), consoleTheme)),
         card('Weather (Open-Meteo)', 'sun',

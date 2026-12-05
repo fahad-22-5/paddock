@@ -52,6 +52,34 @@ body.console button { -webkit-user-select: none; user-select: none; }
 .c-code { font: 700 36px/1 var(--mono); letter-spacing: 0.1em; white-space: nowrap; }
 .c-qr { width: 150px; height: 150px; border-radius: 14px; background: white; padding: 10px; flex: none; }
 .c-qr img { width: 100%; height: 100%; display: block; }
+/* First-run welcome card */
+.c-welcome { flex-direction: row; gap: 28px; align-items: center; padding: 26px 28px;
+  background: radial-gradient(700px 300px at 100% 0%, var(--accent-soft), transparent 70%), var(--surface);
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--border)); }
+.c-welcome.done { border-color: color-mix(in oklab, var(--ok) 45%, var(--border));
+  background: radial-gradient(700px 300px at 100% 0%, rgb(48 209 88 / 0.12), transparent 70%), var(--surface); }
+.c-welcome-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.c-welcome-eyebrow { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+.c-welcome.done .c-welcome-eyebrow { color: var(--ok); }
+.c-card h2.c-welcome-title { font-size: 28px; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+.c-welcome-steps { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.c-welcome-steps li { display: flex; gap: 14px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; border: 1px solid transparent; }
+.c-welcome-steps li.now { background: rgb(0 0 0 / 0.22); border-color: var(--border); }
+.c-welcome-steps li .n { flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  border: 1.5px solid var(--text-3); color: var(--text-2); font-weight: 700; font-size: 14px; }
+.c-welcome-steps li.now .n { background: var(--accent); border-color: var(--accent); color: white; }
+.c-welcome-steps li.done .n { background: var(--ok); border-color: var(--ok); color: #04150a; }
+.c-welcome-steps li .n svg.i { width: 16px; height: 16px; stroke-width: 3; }
+.c-welcome-steps li .t { font-weight: 600; margin: 4px 0 2px; }
+.c-welcome-steps li:not(.now):not(.done) .t { color: var(--text-2); }
+.c-welcome-steps li .c-badge { margin-top: 6px; }
+.c-welcome a.btn { text-decoration: none; color: var(--text); }
+.c-welcome-steps code { font-family: var(--mono); font-size: 13px; color: var(--text); -webkit-user-select: all; user-select: all; }
+.c-welcome-code { margin: 8px 0 4px; font-size: 44px; }
+.c-welcome-side { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.c-welcome-qr { width: 230px; height: 230px; padding: 14px; border-radius: 18px; }
+.c-badge.wait { background: var(--accent-soft); color: var(--accent-text); }
+@media (max-width: 760px) { .c-welcome { flex-direction: column-reverse; align-items: stretch; } .c-welcome-side { align-self: center; } }
 .c-empty { padding: 40px; text-align: center; color: var(--text-3); border: 2px dashed var(--surface-2); border-radius: 20px; }
 .c-badge { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--surface-2); color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .c-badge.ok { background: rgb(48 209 88 / 0.15); color: var(--ok); }
@@ -157,3 +185,4 @@ dialog.c-apps { width: min(760px, calc(100vw - 48px)); height: min(80vh, 760px);
   .c-pages, .c-editor .sheet-body { grid-template-columns: 1fr; }
   .c-form { grid-template-columns: 1fr; }
 }
+.c-left { font-size: 14px; font-weight: 600; color: var(--ok); }

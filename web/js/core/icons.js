@@ -1,6 +1,8 @@
 // Stroke icons on a 24×24 grid. Entries starting with "F:" are filled shapes.
 export const ICONS = {
   app: '<rect x="4" y="4" width="16" height="16" rx="4"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  mixer: '<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
   taskbar: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 15.5h18"/><path d="M8 18h2M11 18h2M14 18h2"/>',
   'snap-left': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><path d="M5.5 8h4M5.5 11h4"/>',
   'snap-right': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/><path d="M14.5 8h4M14.5 11h4"/>',
@@ -55,6 +57,10 @@ export const ICONS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.5 12h-2M21.5 12h-2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
   device: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M11 16h2"/>',
+  share: '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/>',
+  'add-square': '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>',
+  swipe: '<path d="M4 12h12M12 8l4 4-4 4"/><path d="M20 6v12"/>',
+  hold: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5" stroke-dasharray="3 3"/>',
   scroll: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',

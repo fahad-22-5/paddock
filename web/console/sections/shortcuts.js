@@ -3,7 +3,7 @@
 import { h, icon } from '/ui/js/core/dom.js';
 import { confirmDialog, sheet, toast, toastError } from '/ui/js/core/ui.js';
 import { api, apiImage, forgetImages, store } from '../api.js';
-import { TYPES, art, detail, head, isMac, usage } from './common.js';
+import { TOGGLE_SOURCES, TYPES, art, detail, head, isMac, usage } from './common.js';
 
 let query = '';
 let filter = 'all';
@@ -177,6 +177,18 @@ export function openEditor(editId = null, preset = null) {
       form.append(field('Text', input('text', { rows: 5, placeholder: 'Typed into the focused window on the PC' })));
     } else if (s.type === 'steps') {
       form.append(field('Steps', stepsEditor()));
+    } else if (s.type === 'toggle') {
+      s.source ||= 'remembered';
+      const src = h('select', null, Object.entries(TOGGLE_SOURCES).map(([v, l]) =>
+        h('option', { value: v, selected: s.source === v }, v === 'remembered' ? 'Remembered (runs an action each way)' : `${l} (live from Windows)`)));
+      src.onchange = () => { s.source = src.value; drawForm(); drawPreview(); };
+      form.append(field('State from', src, 'Live states are always right, even when changed on the PC. Remembered ones follow your taps.'));
+      if (s.source === 'remembered') {
+        form.append(field('When turned on', subEditor('on', false)));
+        form.append(field('When turned off', subEditor('off', true), 'For a shortcut that flips something (like Teams’ mute), keep “Same as on”.'));
+      }
+      form.append(field('Tile shows', h('div', { class: 'c-row' }, input('on_text', { placeholder: 'On', maxlength: 20, style: { width: '140px' } }),
+        input('off_text', { placeholder: 'Off', maxlength: 20, style: { width: '140px' } })), 'Optional words for on and off, e.g. “Muted” and “Unmuted”.'));
     }
 
     // Appearance
@@ -230,6 +242,30 @@ export function openEditor(editId = null, preset = null) {
       } catch (e) { toastError(e); save.disabled = false; }
     };
     form.append(h('div', { class: 'foot' }, h('button', { class: 'btn', type: 'button', onclick: close }, 'Cancel'), save));
+  }
+
+  // What a remembered toggle runs when turned on (or off): one simple action.
+  function subEditor(side, allowSame) {
+    const FIELD = { keys: 'keys', text: 'text', shell: 'command', url: 'url', exe: 'path' };
+    const LABEL = { keys: 'Keyboard shortcut', text: 'Type text', shell: 'Command', url: 'Link', exe: 'Program or file' };
+    const HINT = { keys: 'ctrl+shift+m', text: 'Text to type', shell: 'Command to run', url: 'https://… or ms-settings:…', exe: isMac() ? '/Applications/App.app' : 'C:\\Path\\app.exe' };
+    const cur = s[side];
+    const sel = h('select', null, allowSame && h('option', { value: '' }, 'Same as on'),
+      Object.entries(LABEL).map(([t, l]) => h('option', { value: t, selected: cur?.type === t }, l)));
+    if (!cur && !allowSame) sel.value = 'keys';
+    const val = h('input', { class: 'field', value: cur ? cur[FIELD[cur.type]] ?? '' : '' });
+    const wrap = h('div', { class: 'c-grow' }, val);
+    const sync = () => {
+      const t = sel.value;
+      wrap.hidden = !t; // "Same as on" needs no value
+      if (!t) { delete s[side]; val.value = ''; return; }
+      val.placeholder = HINT[t];
+      s[side] = { type: t, [FIELD[t]]: val.value };
+    };
+    sel.onchange = () => { val.value = ''; sync(); };
+    val.oninput = sync;
+    sync();
+    return h('div', { class: 'c-row' }, sel, wrap);
   }
 
   function stepsEditor() {

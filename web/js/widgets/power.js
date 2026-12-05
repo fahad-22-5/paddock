@@ -28,6 +28,7 @@ const ACTIONS = [
 
 export default {
   type: 'power',
+  group: 'This PC',
   title: 'Power',
   description: 'Lock, sleep, restart and shut down',
   icon: 'power',

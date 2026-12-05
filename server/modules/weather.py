@@ -49,7 +49,7 @@ class WeatherModule(Module):
         if not w.get("enabled", True):
             return {"disabled": True}
         if w.get("latitude") is None or w.get("longitude") is None:
-            return {"error": "Set your city in Settings ⚙"}
+            return {"error": "Weather: set your city in the PadDock console on the PC"}
         units = "fahrenheit" if w.get("units") == "fahrenheit" else "celsius"
         params = {
             "latitude": w["latitude"], "longitude": w["longitude"], "timezone": "auto", "forecast_days": 5,

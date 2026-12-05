@@ -10,14 +10,17 @@ switcher has since moved into the bottom bar (see 1).
 
 | # | Feature | Status |
 |---|---------|--------|
-| 0 | Shared groundwork | Built, not committed |
-| 1 | Window switcher in the bottom bar | Built, not committed; on test at port 9765 |
-| 1a–c | Pinned apps, swipe on an icon, sound badges | Built, not committed |
+| 0 | Shared groundwork | Done |
+| 1 | Window switcher in the bottom bar | Done |
+| 1a–c | Pinned apps, swipe on an icon, sound badges | Done |
 | 2 | Pages that follow the active app | To do (next) |
-| 3 | Top processes widget | To do |
-| 4 | On/off shortcuts widget | To do |
-| 5 | Touchpad gestures and keypad widget | To do |
+| 3 | Top processes (from the System monitor) | Built, not committed |
+| 4 | On/off shortcut tiles | Built, not committed |
+| 5 | Keyboard drawer (keypad) | Built, not committed; touchpad gestures to do |
 | 6 | Screen peek | Deferred |
+| 7 | UX pass: fewer, clearer widgets and settings | Built, not committed |
+| 8 | First-time setup, redesigned | Built, not committed |
+| 9 | Pairing window (security audit, high) | Built, not committed |
 
 ---
 
@@ -146,37 +149,42 @@ Coverage and privacy
 - [ ] Full-screen games count as the front window; Store apps are matched by their real program.
 - [ ] Only the front app's program name, app ID and display name are sent, not window titles.
 
-## 3. Top processes widget
+## 3. Top processes
 
-- [ ] An addable widget listing the top 8 apps by CPU or by memory, with a CPU / Memory switch.
-- [ ] Grouped by app like Task Manager (all of Chrome's processes are one row, with a count).
-- [ ] Each row: icon, name, CPU %, memory, and a bar for the sorted value.
-- [ ] Refreshes every 2 seconds while visible; stops entirely when not.
-- [ ] Tap a row for **End task**, behind a confirmation: the app is asked to close first and
-  ended only if it is still running a few seconds later.
-- [ ] Protected, with no End task: Windows' core processes (System, csrss, wininit, winlogon,
-  services, lsass, smss, dwm) and PadDock itself.
-- [ ] Programs running as administrator show "needs admin" instead of failing silently.
-- [ ] Styled for all themes.
+**Decision (UX pass):** not a widget of its own. Tap **CPU** or **Memory** on the System monitor
+to open it, sorted by what you tapped.
 
-## 4. On/off shortcuts widget
+- [x] A sheet listing the top apps by CPU or by memory, with a CPU / Memory switch.
+- [x] Grouped by app like Task Manager (all of a browser's processes are one row, with a count).
+- [x] Each row: icon, name, CPU %, memory, and a bar for the sorted value.
+- [x] Refreshes every 2 seconds while open; stops entirely when closed. Sampling uses Windows'
+  own process list (about 10 ms), not one call per process.
+- [x] Tap a row for **End task**, behind a confirmation: the app's windows are asked to close
+  first and it is ended only if still running 4 seconds later.
+- [x] Protected, with a lock and no End task: Windows' core processes (System, csrss, wininit,
+  winlogon, services, lsass, smss, dwm, svchost, explorer and others) and PadDock itself.
+- [x] Programs running as administrator say "needs admin" instead of failing silently.
+- [x] Styled for all themes.
 
-**Decision:** an addable widget, offered for the **Macros** page only.
+## 4. On/off shortcut tiles
 
-- [ ] Tiles that know their state ("Mute · ON") and are lit while on, in every theme.
-- [ ] Two kinds of state:
+**Decision (UX pass):** not a widget. **On/off** is a shortcut type, so a toggle is a tile like
+any other shortcut and can go on any page. The default Macros page has a Microphone tile.
+
+- [x] Tiles that know their state ("Microphone · Live", "Teams mute · Muted") and are lit while
+  on, in every theme. Live states refresh every second while shown.
+- [x] Two kinds of state:
   - **Live from Windows:** microphone mute (Windows-wide, works in Teams, Discord, Zoom and
     everything else), speaker mute, Caps Lock, Num Lock. Always correct, even when changed on the PC.
   - **Remembered:** anything else (an app's own mute shortcut, a script). PadDock stores the
     last state on the PC and every device shows the same.
-- [ ] Each toggle has an **on** action and an **off** action ("same as on" allowed), using any
-  existing kind: keys, text, macro steps, program, link, command.
-- [ ] Press and hold a remembered tile to correct its state without running anything (for when
+- [x] Each remembered toggle has an **on** action and an **off** action ("same as on" allowed):
+  keyboard shortcut, text, command, link or program. Optional words for each state ("Muted" / "Unmuted").
+- [x] Press and hold a remembered tile to correct its state without running anything (for when
   it drifted, e.g. Teams was unmuted with the mouse).
-- [ ] Created in the console's shortcut editor ("Toggle" type). Devices may only create toggles
-  made of keys and text, matching today's rules.
+- [x] Created in the console's shortcut editor (**On/off** type), with a Test button like the others.
 
-## 5. Touchpad gestures and keypad widget
+## 5. Touchpad gestures and keyboard drawer
 
 Gestures on the touchpad (matching Windows' own touchpad)
 
@@ -191,12 +199,16 @@ Gestures on the touchpad (matching Windows' own touchpad)
 - [ ] The device sends only the gesture's name; the PC decides which keys to press, so today's
   limits on key combinations are not loosened.
 
-Keypad widget
-- [ ] An addable widget with three layouts: **Number pad** (real numpad keys, so it works in
-  Excel and games), **F1–F24**, and **Navigation** (arrows, Home/End, Page Up/Down,
-  Insert/Delete, Print Screen, Scroll Lock, Pause).
-- [ ] Sticky Shift, Ctrl and Alt: tap once for the next key only, tap twice to lock.
-- [ ] Styled for all themes.
+Keyboard drawer (was: keypad widget)
+- [x] **Decision (UX pass):** not a widget. The keyboard button on the Touchpad opens a drawer
+  at the top of the screen (so it never covers the mouse buttons or the iPad keyboard).
+- [x] Tabs: **Type** (the device keyboard, as before), **Numpad** (real numpad keys, so it works
+  in Excel and games), **F-keys** (F1–F24) and **Navigation** (arrows, Home/End, Page Up/Down,
+  Insert/Delete, Print Screen, Esc, Tab). The last tab is remembered.
+- [x] Sticky Ctrl, Shift and Alt: tap once for the next key only, tap twice to lock.
+- [x] The PC only accepts known keys from the drawer; a letter or digit is only accepted with a
+  modifier (typing goes through the normal text path).
+- [x] Styled for all themes.
 
 ## 6. Screen peek (deferred)
 
@@ -204,12 +216,108 @@ Not being built now. When it is: off by default and turned on in the console; a 
 view of the PC screen at 2–4 frames a second, paused when off screen; pick a monitor; tap for
 full screen with pinch to zoom; an indicator on the PC while anyone is watching.
 
+## 7. UX pass
+
+From the UX audit (all points except "launcher tiles vs pinned apps", left as it is).
+
+Audio
+- [x] **Now playing & volume** is one widget: media controls plus a master volume row (mute,
+  slider, mixer button). On short cards the slider hides and the mixer button stays.
+- [x] The mixer is a sheet: master volume and mute, then a slider per app. **Volume…** in a
+  taskbar icon's hold menu opens it with that app highlighted.
+- [x] The separate Volume widget is gone.
+
+Widgets
+- [x] **Notes & clipboard** is one widget with two tabs, and a button between them: **Copy to
+  PC** (the note goes on the PC clipboard) or **Save as note** (the PC clipboard is added to
+  your notes). The tab is remembered per widget.
+- [x] The System monitor's CPU and Memory open the top processes (see 3).
+- [x] The widget picker is grouped: Audio & media, This PC, Info, Input, then shortcuts (the
+  console's page editor uses the same groups).
+
+Layout and bar
+- [x] Old layouts keep working: a Volume widget is dropped where Now playing is on the same page
+  and becomes Now playing elsewhere; Notes and Clipboard become one Notes & clipboard widget
+  per page (the bigger one, opening on its tab). `config.json` is updated once and the old file
+  kept as `config.before-merge.json`.
+- [x] New default pages: Home, Launcher, Macros (with the Microphone toggle; no Mac toggle),
+  Desk (Notes & clipboard and Power), Touchpad. The Media page is gone (Now playing is on Home).
+- [x] Bottom bar: Full screen, Edit layout and Settings are in one **⋯** menu. On narrow screens
+  the page tabs shrink to initials, with the current page spelled out.
+- [x] Edit mode shows a clear **Done** button in the bar.
+
+Per device
+- [x] Theme and accent colour are chosen per device, in the dock's Settings and in the console's
+  Devices list. A device without its own accent uses the PC-wide one.
+- [x] Settings shows only what this device controls; PC-wide things (weather city and units)
+  are a read-only line pointing to the console.
+
+Discoverability
+- [x] Press and hold (or right-click) any tile for its options (size, move to page, remove),
+  without entering edit mode.
+- [x] A one-time hint on the taskbar: "Hold an icon for more, swipe to snap".
+
+## 8. First-time setup
+
+One guided path across the three places a new user sees: the PC console, the device's
+setup page, and the dock's first screens.
+
+On the PC
+- [x] With no device paired, the console's Overview opens on **Set up your first device**: a
+  big QR code, the pairing code, and three steps that tick off live as the device opens the
+  setup page and trusts the certificate. After the first pairing it says the device is ready
+  and links to Shortcuts, Pages and Devices (dismissable).
+- [x] The tray's **Show pairing code** page matches, with the QR code for new devices.
+
+On the device: setup page (plain HTTP, port 8766)
+- [x] One step at a time with a progress row (Trust, Home Screen, Pair), and only the steps
+  for this kind of device (iPad / iPhone, Android or computer, switchable).
+- [x] The certificate step names each tap, including iOS's **Profile Downloaded** shortcut;
+  it warns when an iPhone or iPad isn't using Safari. It checks every few seconds and moves
+  on by itself once the certificate is trusted (or skips straight there if it already is).
+- [x] "Stuck?" and "Replacing an older certificate?" help, folded away.
+- [x] If the `.local` name doesn't work on the network, the Open button uses the IP address.
+- [x] Opened on the PC itself, it says it's meant for the tablet, with the QR code, and
+  previews the iPad steps.
+
+On the device: the dock's first screens
+- [x] In a phone or tablet browser (not yet on the Home Screen): **Add PadDock to your Home
+  Screen**, with the exact steps for iPad, iPhone or Android (and Chrome's own **Install**
+  button when it offers one). "Use it in the browser instead" is still possible.
+- [x] **Pair with {PC name}**: six code boxes (typing, pasting and iOS code autofill all
+  work), pairs as soon as the sixth digit is in, and help for finding the code.
+- [x] The device is named after itself ("iPad", "Android phone"); if a second iPad pairs,
+  it becomes "iPad 2" without asking.
+- [x] **You're all set**: the basics (swipe, press and hold, the ⋯ menu, the PC console), then Start.
+- [x] Re-pairing skips the Home Screen step and the welcome.
+
+## 9. Pairing window (security audit: high)
+
+Before, anyone on the Wi-Fi could try codes at any time (only slowed down per address).
+
+- [x] A code only works while pairing is open. **Pair a device** (console Overview or Devices)
+  and **Show pairing code** (tray / menu bar) open it for 2 minutes with a fresh code;
+  **2 more minutes** keeps the same code; **Close** shuts it. A successful pairing closes it
+  (one device per opening).
+- [x] First run: with no device paired, pairing is open for 10 minutes after start-up, and the
+  console's welcome card keeps it open while it's on screen (setting up a device takes a few
+  minutes).
+- [x] While closed, the code isn't shown in the console or on the tray page, and a device gets
+  "Pairing isn't open on the PC. Press Pair a device…" (the code isn't even compared).
+- [x] Overall lockout: 15 wrong codes from all addresses together within 10 minutes lock
+  pairing for everyone for 5 minutes and close it; pressing **Pair a device** on the PC unlocks
+  it with a new code (the welcome card can't). The per-address limit stays (5 a minute), and
+  the code changes after 10 wrong guesses.
+- [x] Another website can't open pairing through the tray page (cross-site requests are ignored).
+- [x] The console counts down ("Works for 1:42 more") and updates when a device pairs or
+  pairing closes.
+
 ---
 
 ## For every feature
 
 - Windows only; hidden on PCs that can't run it.
-- Styled for all four themes: Classic, Night Shift, Phosphor, Windows 11.
+- Styled for all four themes: Classic, Night Shift, Phosphor, Windows 11 (and their light variants).
 - Unit tests for the decision logic; checks in the full server test (`tools/smoke_test.py`);
   CI runs the Windows-only tests on Windows and skips them on a Mac.
 - Tried on a throwaway test server, never sending Close, End task or power actions to real windows.
@@ -219,8 +327,6 @@ full screen with pinch to zoom; an indicator on the PC while anyone is watching.
 ## Also listed (not scheduled)
 
 From the security audit, still open:
-- **Pairing window (high):** only accept a pairing code for about 2 minutes after pressing
-  "Pair" on the PC, with an overall lockout as well as the per-address one.
 - **Certificate fingerprint:** shown on the setup page so you can check the iPad installed the right one.
 - **Browser safety headers:** content security policy, frame protection, `nosniff`, referrer policy.
 - **Cleanup on the PC:** delete the old `E:\CODE\ipad-dock\data` folder, and the leftover

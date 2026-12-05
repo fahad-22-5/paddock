@@ -3,6 +3,7 @@
 //   two-finger tap: right-click · two fingers: scroll (with momentum)
 import { h, css, icon, onTap, storage } from '../core/dom.js';
 import { Slider } from '../ui/slider.js';
+import { closeKeyboard, toggleKeyboard } from '../app/keyboard.js';
 
 css(`
 .w-touchpad { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
@@ -18,10 +19,6 @@ css(`
 .w-touchpad .mb { flex: 1; min-height: 64px; border-radius: 18px; border: 0; background: rgb(255 255 255 / .07); font-weight: 600; touch-action: none; }
 .w-touchpad .mb.down { background: var(--accent); color: white; }
 .w-touchpad .speed { flex: 1.2; }
-.w-touchpad .kb { display: none; gap: 8px; align-items: center; flex-wrap: wrap; }
-.w-touchpad.typing .kb { display: flex; }
-.w-touchpad .kb input { flex: 1; min-width: 160px; }
-.w-touchpad .kb .btn { padding: 0 14px; }
 .w-touchpad .tools .btn[aria-pressed="true"] { background: var(--accent); color: white; }
 @container card (width < 520px) { .w-touchpad .speed { display: none; } }
 `);
@@ -30,6 +27,7 @@ const TAP_MS = 220, TAP_SLOP = 10, DOUBLE_MS = 300;
 
 export default {
   type: 'touchpad',
+  group: 'Input',
   title: 'Touchpad',
   description: 'Use this device as a trackpad for the PC',
   icon: 'mouse',
@@ -44,32 +42,10 @@ export default {
       onChange: (v) => { speed = v; storage.set('paddock.padSpeed', v); } });
     speedSlider.el.classList.add('speed');
     const kbBtn = h('button', { class: 'btn icon', 'aria-label': 'Keyboard', 'aria-pressed': 'false' }, icon('keyboard'));
-    const input = h('input', { class: 'field', placeholder: 'Type here to type on the PC', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: false });
-    const keyBtn = (label, key) => { const b = h('button', { class: 'btn' }, label); onTap(b, () => ctx.call('macros', 'key', { key }).catch(ctx.toastError)); return b; };
-    card.append(pad,
-      h('div', { class: 'kb' }, input, keyBtn('⌫', 'backspace'), keyBtn('⏎', 'enter'), keyBtn('Tab', 'tab'), keyBtn('Esc', 'esc'),
-        keyBtn('←', 'left'), keyBtn('→', 'right'), keyBtn('↑', 'up'), keyBtn('↓', 'down')),
-      h('div', { class: 'bar tools' }, left, right, speedSlider.el, kbBtn));
+    card.append(pad, h('div', { class: 'bar tools' }, left, right, speedSlider.el, kbBtn));
 
-    onTap(kbBtn, () => {
-      const on = !card.classList.contains('typing');
-      card.classList.toggle('typing', on);
-      kbBtn.setAttribute('aria-pressed', String(on));
-      if (on) input.focus();
-    });
-    // Send what's typed straight away and keep the field empty.
-    input.addEventListener('beforeinput', (e) => {
-      e.preventDefault();
-      if (e.inputType === 'insertText' || e.inputType === 'insertReplacementText' || e.inputType === 'insertFromPaste') {
-        const text = e.data ?? e.dataTransfer?.getData('text/plain');
-        if (text) ctx.call('macros', 'type', { text }).catch(ctx.toastError);
-      }
-    });
-    // Special keys (on-screen and hardware keyboards both send keydown for these).
-    input.addEventListener('keydown', (e) => {
-      const map = { Enter: 'enter', Backspace: 'backspace', Tab: 'tab', Escape: 'esc', ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
-      if (map[e.key] && !e.isComposing) { e.preventDefault(); ctx.call('macros', 'key', { key: map[e.key] }).catch(() => {}); }
-    });
+    // The keyboard (typing, numpad, F-keys, navigation) opens as a drawer over the bottom of the screen.
+    onTap(kbBtn, () => toggleKeyboard(ctx.conn, (on) => kbBtn.setAttribute('aria-pressed', String(on))));
 
     // Hold-able mouse buttons.
     for (const [btn, name] of [[left, 'left'], [right, 'right']]) {
@@ -174,6 +150,6 @@ export default {
     pad.addEventListener('pointerup', end);
     pad.addEventListener('pointercancel', end);
 
-    return { destroy() { cancelAnimationFrame(raf); cancelAnimationFrame(momentum); } };
+    return { destroy() { cancelAnimationFrame(raf); cancelAnimationFrame(momentum); closeKeyboard(); } };
   },
 };

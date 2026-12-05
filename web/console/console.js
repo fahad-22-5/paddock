@@ -103,6 +103,7 @@ async function start() {
     if (store.data && JSON.stringify(live.connected) !== JSON.stringify(store.data.connected)) {
       store.data.connected = live.connected;
       store.data.pairing_code = live.pairing_code;
+      store.data.pairing = live.pairing;
       if (['overview', 'devices'].includes(current().id) && !document.querySelector('dialog[open]')) render();
     }
   });

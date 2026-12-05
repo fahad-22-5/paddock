@@ -1,7 +1,7 @@
 // The app shell: swipeable pages, the tab bar, the "Disconnected" banner, and keyed
 // rendering of widgets so live widgets survive layout changes.
 import { h, icon, onTap, transition, storage, debounce } from '../core/dom.js';
-import { toast, toastError } from '../core/ui.js';
+import { popMenu, toast, toastError } from '../core/ui.js';
 import { WIDGETS, mountItem } from '../widgets/index.js';
 import { refreshSparklineColors } from '../ui/sparkline.js';
 import * as edit from './editmode.js';
@@ -41,10 +41,18 @@ export class Shell {
   _build() {
     this.pager = h('main', { class: 'pager', 'aria-live': 'off' });
     this.tabs = h('nav', { class: 'tabs', role: 'tablist', 'aria-label': 'Pages' });
-    this.editBtn = h('button', { class: 'btn icon', 'aria-label': 'Edit layout', 'aria-pressed': 'false' }, icon('edit'));
-    onTap(this.editBtn, () => this.setEditing(!this.editing));
-    const settingsBtn = h('button', { class: 'btn icon', 'aria-label': 'Settings' }, icon('settings'));
-    onTap(settingsBtn, () => openSettings(this));
+    // Edit mode is entered from the ⋯ menu; while editing, this Done button shows in the bar.
+    this.editBtn = h('button', { class: 'btn edit-done', 'aria-label': 'Done editing', 'aria-pressed': 'false' }, icon('check'), 'Done');
+    onTap(this.editBtn, () => this.setEditing(false));
+    // One button for the less frequent tools: full screen, edit layout, settings.
+    const moreBtn = h('button', { class: 'btn icon', 'aria-label': 'More: full screen, edit layout, settings' }, icon('more'));
+    onTap(moreBtn, () => popMenu(moreBtn, [
+      { icon: this.fullscreen.on ? 'shrink' : 'expand', label: this.fullscreen.on ? 'Exit full screen' : 'Full screen', run: () => this.fullscreen.set(!this.fullscreen.on, { userGesture: true }) },
+      { icon: 'edit', label: 'Edit layout', run: () => this.setEditing(true) },
+      { icon: 'settings', label: 'Settings', run: () => openSettings(this) },
+    ]));
+    // Hold on a shortcut tile: its options (size, move, edit, remove), as in edit mode.
+    window.addEventListener('paddock-item-options', (e) => edit.openItemSheet(this, e.detail.id));
     const addPage = h('button', { class: 'tab tab-add', 'aria-label': 'Add page' }, icon('plus'), 'Page');
     onTap(addPage, () => edit.addPage(this));
     this.addPageBtn = addPage;
@@ -65,8 +73,7 @@ export class Shell {
         h('footer', { class: 'tabbar', onpointerdown: () => this.fullscreen.touchedBar() },
           this.tabs,
           this.taskbar.el,
-          h('div', { class: 'tools' }, h('span', { class: 'conn-dot', title: 'Connection' }),
-            this.fullscreen.button, this.editBtn, settingsBtn))),
+          h('div', { class: 'tools' }, h('span', { class: 'conn-dot', title: 'Connection' }), this.editBtn, moreBtn))),
       this.fullscreen.handle,
       this.banner);
 
@@ -108,7 +115,8 @@ export class Shell {
 
   applyAppearance() {
     // Themes may bring their own accent (see accentFor in core/theme.js).
-    setAccent(document.documentElement, accentFor(currentTheme(), this.config.appearance?.accent));
+    // This device's own accent first, else the PC's default.
+    setAccent(document.documentElement, accentFor(currentTheme(), this.conn.device?.accent || this.config.appearance?.accent));
     refreshSparklineColors();
   }
 
@@ -226,7 +234,9 @@ export class Shell {
 
   _renderTabs(pages) {
     const nodes = pages.map((p, i) => {
-      const b = h('button', { class: 'tab', role: 'tab', dataset: { page: p.id } }, h('span', { class: 'dot' }), p.title);
+      // On a narrow bar, pages other than the current one shrink to their first letter.
+      const b = h('button', { class: 'tab', role: 'tab', dataset: { page: p.id }, 'aria-label': p.title },
+        h('span', { class: 'dot' }), h('span', { class: 'tl' }, p.title), h('span', { class: 'ti', 'aria-hidden': 'true' }, (p.title.trim()[0] || '•').toUpperCase()));
       onTap(b, () => {
         if (this.editing && i === this.current) edit.openPageSheet(this, p.id);
         else this.goTo(i);

@@ -59,6 +59,11 @@ def _key_table():
     if sys.platform == "win32":
         for n in range(1, 25):
             t[f"f{n}"] = KeyCode.from_vk(0x70 + n - 1)
+        # Number pad keys by their own virtual-key codes, so apps (Excel, games) see real numpad keys.
+        for n in range(10):
+            t[f"num{n}"] = KeyCode.from_vk(0x60 + n)
+        t.update(nummul=KeyCode.from_vk(0x6A), numadd=KeyCode.from_vk(0x6B), numsub=KeyCode.from_vk(0x6D),
+                 numdec=KeyCode.from_vk(0x6E), numdiv=KeyCode.from_vk(0x6F))
     else:
         for n in range(1, 21):
             if hasattr(Key, f"f{n}"):
@@ -133,6 +138,16 @@ def type_text(text: str) -> None:
         keyboard().type(text)
 
 
+# Keys the keyboard drawer may send (see MacrosModule.press).
+KEYPAD_MODS = ("ctrl", "shift", "alt")
+KEYPAD_KEYS = {
+    *(f"num{n}" for n in range(10)), "nummul", "numadd", "numsub", "numdec", "numdiv", "numlock",
+    *(f"f{n}" for n in range(1, 25)),
+    "insert", "delete", "home", "end", "pageup", "pagedown", "up", "down", "left", "right",
+    "printscreen", "scrolllock", "pause", "enter", "backspace", "tab", "esc", "space",
+}
+
+
 class MacrosModule(Module):
     name = "macros"
 
@@ -169,6 +184,22 @@ class MacrosModule(Module):
         if not isinstance(text, str) or not text or len(text) > 5000:
             raise ActionError("Nothing to type.")
         await asyncio.to_thread(type_text, text)
+        return True
+
+    @action
+    async def press(self, args, client):
+        """One key from the keyboard drawer (number pad, F-keys, navigation, editing keys), with
+        optional Shift / Ctrl / Alt. Letters and digits only count with a modifier (Ctrl+C);
+        plain text goes through `type`. Win combinations aren't accepted here."""
+        key = str(args.get("key", "")).lower()
+        mods = args.get("mods") or []
+        if not isinstance(mods, list) or any(m not in KEYPAD_MODS for m in mods) or len(set(mods)) != len(mods):
+            raise ActionError("Only Shift, Ctrl and Alt can be held with a key here.")
+        plain = len(key) == 1 and key.isascii() and key.isalnum()
+        if key not in KEYPAD_KEYS and not (plain and mods):
+            raise ActionError("That key isn't allowed here.")
+        spec = "+".join([*mods, key])
+        await asyncio.to_thread(press_keys, spec)
         return True
 
     @action

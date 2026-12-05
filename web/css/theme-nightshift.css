@@ -137,8 +137,8 @@ html[data-theme^="nightshift"] .item.dragging > .card, html[data-theme^="nightsh
 
 /* ---------- pairing screen ---------- */
 html[data-theme^="nightshift"] .pair-card h1 { font-weight: 800; font-stretch: 108%; letter-spacing: -0.03em; font-size: 38px; }
-html[data-theme^="nightshift"] .pair-card img { border-radius: 12px; box-shadow: none; }
-html[data-theme^="nightshift"] .code-input { font-family: var(--mono); }
+html[data-theme^="nightshift"] .pair-card .pair-logo { border-radius: 12px; box-shadow: none; }
+html[data-theme^="nightshift"] .code-cell { font-family: var(--mono); }
 
 /* ==========================================================================
    Widgets
@@ -290,3 +290,12 @@ html[data-theme^="nightshift"] .tb-snd.muted { color: var(--accent-text); }
 html[data-theme^="nightshift"] .tb-hint { border-radius: var(--radius-sm); background: var(--raised); border-color: var(--line-strong); color: var(--text-2);
   font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; box-shadow: none; }
 html[data-theme^="nightshift"] .tb-hint.go { color: var(--text); border-color: var(--accent); box-shadow: 3px 3px 0 var(--accent); }
+
+/* Tab switchers (Text widget, processes popup, keyboard drawer), toggles, keyboard keys */
+html[data-theme^="nightshift"] .w-text .tx-tabs, html[data-theme^="nightshift"] .procs .seg, html[data-theme^="nightshift"] .kbd .kb-tabs { border-radius: var(--radius-sm); background: var(--inset); border: 1px solid var(--line); }
+html[data-theme^="nightshift"] .w-text .tx-tabs button, html[data-theme^="nightshift"] .procs .seg button, html[data-theme^="nightshift"] .kbd .kb-tabs button { border-radius: 4px; }
+html[data-theme^="nightshift"] .w-text .tx-tabs button[aria-selected="true"], html[data-theme^="nightshift"] .procs .seg button[aria-pressed="true"], html[data-theme^="nightshift"] .kbd .kb-tabs button[aria-selected="true"] { background: var(--surface-2); box-shadow: inset 0 -2px 0 var(--accent); }
+html[data-theme^="nightshift"] .kbd .kb-mods button { border-radius: var(--radius-sm); }
+html[data-theme^="nightshift"] .tile.toggle .sub { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; }
+html[data-theme^="nightshift"] .tile.toggle.on { background: var(--surface); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+html[data-theme^="nightshift"] .mixer .row.hl { box-shadow: 0 0 0 1px var(--accent), 4px 4px 0 var(--accent); }

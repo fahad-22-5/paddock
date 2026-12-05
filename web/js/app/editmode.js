@@ -3,7 +3,7 @@
 // saves the layout to config.json on the PC.
 import { h, icon, onTap, uid } from '../core/dom.js';
 import { confirmDialog, promptDialog, sheet, toastError } from '../core/ui.js';
-import { WIDGETS, availableWidgets } from '../widgets/index.js';
+import { WIDGETS, WIDGET_GROUPS, availableWidgets } from '../widgets/index.js';
 import { actionArt } from '../widgets/action-tile.js';
 
 function find(shell, id) {
@@ -161,8 +161,13 @@ export function openAddSheet(shell, pageId) {
   const add = (item) => { page.items.push(item); shell.layoutChanged(); };
 
   sheet(`Add to “${page.title}”`, (body, close) => {
-    body.append(h('div', { class: 'section-label' }, 'Widgets'),
-      h('div', { class: 'list' }, availableWidgets(shell.conn.server?.modules).map((w) => {
+    // Widgets, grouped by kind.
+    const avail = availableWidgets(shell.conn.server?.modules);
+    for (const group of WIDGET_GROUPS) {
+      const ws = avail.filter((w) => (w.group || 'Info') === group);
+      if (!ws.length) continue;
+      body.append(h('div', { class: 'section-label' }, group),
+      h('div', { class: 'list' }, ws.map((w) => {
         const row = h('button', { class: 'list-row' },
           h('span', { class: 'ico' }, icon(w.icon || 'app')),
           h('div', { class: 'grow' }, w.title, h('small', null, w.description || '')),
@@ -174,6 +179,7 @@ export function openAddSheet(shell, pageId) {
         });
         return row;
       })));
+    }
 
     const actions = Object.entries(shell.config.actions || {});
     const onPage = new Set(page.items.filter((i) => i.kind === 'action').map((i) => i.action));

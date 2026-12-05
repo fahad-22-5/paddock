@@ -1,5 +1,6 @@
 // System monitor: CPU, RAM, GPU usage + temperature, network, disks, with live sparklines.
-import { h, css, icon, fmtBytes, fmtRate } from '../core/dom.js';
+import { h, css, icon, onTap, fmtBytes, fmtRate } from '../core/dom.js';
+import { openProcesses } from '../app/processes.js';
 import { Sparkline } from '../ui/sparkline.js';
 
 css(`
@@ -14,6 +15,9 @@ css(`
 .w-system .cell .v small { font-size: .5em; color: var(--text-2); font-weight: 500; margin-left: 2px; }
 .w-system .cell .s { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; position: relative; z-index: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-system .cell canvas { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 55%; }
+.w-system .cell.tappable { cursor: pointer; }
+.w-system .cell.tappable .k::after { content: '›'; margin-left: auto; font-size: 16px; line-height: 1; opacity: .7; }
+.w-system .cell.tappable.pressed { background: var(--surface-2); }
 .w-system .cell .up { color: #64d2ff; } .w-system .cell .down { color: var(--accent-text); }
 .w-system .cell.hot .v { color: var(--warn); } .w-system .cell.danger .v { color: var(--danger); }
 @container cell (height < 90px) { .w-system .cell .s { display: none; } }
@@ -38,6 +42,7 @@ function cell(key, ic, { max = 100, color = null } = {}) {
 
 export default {
   type: 'system',
+  group: 'This PC',
   title: 'System monitor',
   description: 'CPU, memory, GPU, network and disks',
   icon: 'cpu',
@@ -55,6 +60,17 @@ export default {
     net.el.append(netUp.canvas);
     let gpu = null, gpuTemp = null;
     cells.append(cpu.el, mem.el, net.el);
+
+    // Tap CPU or Memory for what's using it (top processes), where the PC supports it.
+    const canDrill = () => (ctx.conn.server?.modules || []).includes('processes');
+    for (const [c, sort] of [[cpu, 'cpu'], [mem, 'mem']]) {
+      c.el.setAttribute('role', 'button');
+      c.el.setAttribute('aria-label', `${sort === 'cpu' ? 'CPU' : 'Memory'}: show what's using it`);
+      onTap(c.el, () => { if (canDrill()) openProcesses(ctx.conn, { sort }); });
+    }
+    const markDrill = () => [cpu, mem].forEach((c) => c.el.classList.toggle('tappable', canDrill()));
+    ctx.conn.addEventListener('hello', markDrill);
+    markDrill();
 
     const sparks = [cpu.spark, mem.spark, net.spark, netUp];
     let lastDisks = '';
@@ -103,6 +119,6 @@ export default {
       }
     });
 
-    return { destroy: () => sparks.forEach((s) => s.destroy()) };
+    return { destroy: () => { sparks.forEach((s) => s.destroy()); ctx.conn.removeEventListener('hello', markDrill); } };
   },
 };

@@ -66,3 +66,28 @@ export function sheet(title, build, { onClose } = {}) {
   dlg.showModal();
   return { dlg, body, close };
 }
+
+/** A small menu above (or below) an element: items = [{icon, label, run, danger?}] or null.
+ *  Uses the same look as the taskbar's menu (the .tb-menu styles, themed per theme). */
+export function popMenu(anchor, items, { title = null } = {}) {
+  const close = () => { scrim.remove(); el.remove(); document.removeEventListener('keydown', onKey); };
+  const el = h('div', { class: 'tb-menu', role: 'menu' },
+    title && h('div', { class: 'tb-mh' }, h('div', { class: 'tb-mt' }, h('b', null, title))),
+    items.filter(Boolean).map((it) => {
+      const b = h('button', { class: `tb-mi${it.danger ? ' danger' : ''}`, role: 'menuitem' }, icon(it.icon), it.label);
+      b.addEventListener('click', () => { close(); it.run(); });
+      return b;
+    }));
+  const scrim = h('div', { class: 'tb-scrim' });
+  scrim.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); close(); });
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  document.body.append(scrim, el);
+  const r = anchor.getBoundingClientRect(), m = el.getBoundingClientRect(), pad = 12;
+  let top = r.top - m.height - 8;
+  if (top < pad) top = Math.min(r.bottom + 8, innerHeight - m.height - pad);
+  el.style.top = `${Math.max(pad, top)}px`;
+  el.style.left = `${Math.min(Math.max(pad, r.right - m.width), innerWidth - m.width - pad)}px`;
+  el.querySelector('.tb-mi')?.focus({ preventScroll: true });
+  return close;
+}

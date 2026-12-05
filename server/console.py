@@ -38,7 +38,9 @@ if TYPE_CHECKING:
 
 KEY_PATH = DATA_DIR / "console.key"
 LOOPBACK = {"127.0.0.1", "::1"}
-ACTION_TYPES = {"exe", "app", "folder", "url", "shell", "keys", "text", "steps"}
+ACTION_TYPES = {"exe", "app", "folder", "url", "shell", "keys", "text", "steps", "toggle"}
+TOGGLE_SOURCES = ("remembered", "mic", "speaker", "capslock", "numlock")
+TOGGLE_SUB_TYPES = {"keys", "text", "shell", "url", "exe"}
 
 
 def console_key() -> str:
@@ -128,6 +130,24 @@ def clean_action(a: Any) -> dict:
             else:
                 raise ActionError("Each macro step needs keys, text or a delay.")
         out["steps"] = clean
+    elif t == "toggle":
+        src = a.get("source") or "remembered"
+        if src not in TOGGLE_SOURCES:
+            raise ActionError("Unknown toggle source.")
+        out["source"] = src
+        if src == "remembered":
+            for side in ("on", "off"):
+                sub = a.get(side)
+                if sub in (None, "", {}) and side == "off":
+                    continue  # off = same as on
+                if not isinstance(sub, dict) or sub.get("type") not in TOGGLE_SUB_TYPES:
+                    raise ActionError("Choose what the toggle does when turned on." if side == "on" else "Bad “turned off” action.")
+                cleaned = clean_action({**sub, "label": "x"})
+                cleaned.pop("label", None)
+                out[side] = cleaned
+        for k in ("on_text", "off_text"):
+            if a.get(k):
+                out[k] = _s(a.get(k), "State text", 20)
     icon = _s(a.get("icon"), "Icon", 1000)
     if icon:
         out["icon"] = icon
@@ -297,6 +317,8 @@ def create_console_router(dock: "PadDock") -> APIRouter:
             "devices": dock.devices.list(),
             "connected": connected(),
             "pairing_code": dock.pairing.code,
+            "pairing": dock.pairing.status(),
+            "setup": dock.pairing.progress,
             "app_url": s["app_url"], "app_url_ip": s["app_url_ip"], "local_name": s["local_name"],
             "setup_url": s["setup_url"], "https": s["https"],
             "host": s["host"], "version": __version__, "started": dock.started,
@@ -311,7 +333,7 @@ def create_console_router(dock: "PadDock") -> APIRouter:
     @r.get("/rev")
     async def rev():
         return {"rev": dock.config.rev, "connected": connected(), "devices": len(dock.devices),
-                "pairing_code": dock.pairing.code}
+                "pairing_code": dock.pairing.code, "pairing": dock.pairing.status(), "setup": dock.pairing.progress}
 
     # ---- shortcuts ----
     @r.post("/actions")
@@ -357,7 +379,7 @@ def create_console_router(dock: "PadDock") -> APIRouter:
         if not fn:
             raise HTTPException(400, f"No runner for type {a.get('type')}.")
         try:
-            await fn(a)
+            await fn({**a, "_id": aid})
         except ActionError as e:
             bad(e)
         return True
@@ -505,9 +527,33 @@ def create_console_router(dock: "PadDock") -> APIRouter:
             raise HTTPException(404, "No such device.")
         return dev.public()
 
+    @r.post("/devices/{dev_id}/accent")
+    async def set_device_accent(dev_id: str, body: dict):
+        try:
+            dev = dock.devices.set_accent(dev_id, body.get("accent") or "")
+        except KeyError:
+            raise HTTPException(404, "No such device.")
+        except ValueError:
+            raise HTTPException(400, "Accent must be a colour like #0a84ff.")
+        return dev.public()
+
     @r.post("/pairing/rotate")
     async def rotate():
         return {"code": dock.pairing.rotate()}
+
+    @r.post("/pairing/open")
+    async def open_pairing(body: dict | None = None):
+        """“Pair a device”: accept the code for 2 minutes (a fresh code if pairing was closed).
+        {"keep": true} is the first-run card keeping pairing open while it's on screen: it
+        doesn't lift a lockout."""
+        keep = bool((body or {}).get("keep"))
+        dock.pairing.open(unlock=not keep)
+        return {"code": dock.pairing.code, **dock.pairing.status()}
+
+    @r.post("/pairing/close")
+    async def close_pairing():
+        dock.pairing.close()
+        return dock.pairing.status()
 
     @r.get("/pairing/qr")
     async def pairing_qr():

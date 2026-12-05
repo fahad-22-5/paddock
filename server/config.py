@@ -27,6 +27,50 @@ DEFAULTS: dict[str, Any] = {
 }
 
 
+# Widgets that were merged into others (see docs/REQUIREMENTS.md): the layout keeps working.
+MEDIA_SIZES = {(4, 2), (5, 2), (3, 2), (5, 4), (4, 3), (3, 4), (6, 2), (8, 2)}
+TEXT_SIZES = {(4, 3), (4, 2), (3, 2), (5, 4), (6, 2), (6, 3), (8, 2), (8, 4)}
+
+
+def migrate_pages(pages: list) -> bool:
+    """Update old layouts in place; returns True if anything changed.
+    * "volume" is part of Now playing now: dropped where Now playing is on the same page,
+      otherwise it becomes Now playing.
+    * "notes" and "clipboard" became one "text" widget with two tabs: one per page, the
+      bigger of the two, opening on its tab."""
+    changed = False
+    for page in pages if isinstance(pages, list) else []:
+        items = page.get("items") if isinstance(page, dict) else None
+        if not isinstance(items, list):
+            continue
+        widgets = [i for i in items if isinstance(i, dict) and i.get("kind") == "widget"]
+        types = {i.get("type") for i in widgets}
+        out = []
+        text_done = False
+        texts = [i for i in widgets if i.get("type") in ("notes", "clipboard")]
+        keep_text = max(texts, key=lambda i: (i.get("w", 1) * i.get("h", 1)), default=None)
+        for it in items:
+            t = it.get("type") if isinstance(it, dict) and it.get("kind") == "widget" else None
+            if t == "volume":
+                changed = True
+                if "media" in types:
+                    continue
+                size = (it.get("w"), it.get("h"))
+                it = {**it, "type": "media", **({} if size in MEDIA_SIZES else {"w": 4, "h": 2})}
+                types.add("media")
+            elif t in ("notes", "clipboard"):
+                changed = True
+                if text_done or it is not keep_text:
+                    continue
+                size = (it.get("w"), it.get("h"))
+                it = {**it, "type": "text", "options": {**(it.get("options") or {}), "tab": t},
+                      **({} if size in TEXT_SIZES else {"w": 4, "h": 3})}
+                text_done = True
+            out.append(it)
+        page["items"] = out
+    return changed
+
+
 def _merge(defaults: dict, data: dict) -> dict:
     out = copy.deepcopy(defaults)
     for key, value in data.items():
@@ -55,6 +99,18 @@ class ConfigStore:
             raw = json.load(f)
         self._data = _merge(DEFAULTS, raw)
         self._mtime = CONFIG_PATH.stat().st_mtime_ns
+        if migrate_pages(self._data.get("pages")):
+            # Keep a copy of the old file once, then save the updated layout.
+            backup = CONFIG_PATH.with_name("config.before-merge.json")
+            if not backup.exists():
+                shutil.copyfile(CONFIG_PATH, backup)
+            tmp = CONFIG_PATH.with_suffix(".json.tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(self._data, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+            os.replace(tmp, CONFIG_PATH)
+            self._mtime = CONFIG_PATH.stat().st_mtime_ns
+            log.info("Updated the layout: volume is part of Now playing, notes and clipboard are one widget")
 
     @property
     def data(self) -> dict[str, Any]:

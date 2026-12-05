@@ -109,8 +109,10 @@ class PadDock:
         return {**self.state, "code": self.pairing.code}
 
     def _on_code(self, code: str) -> None:
-        if self._console and self.state["app_url"]:
-            print(f"\n  New pairing code for the next device:  {code[:3]} {code[3:]}\n", flush=True)
+        # A new code is only worth printing while pairing is open (it's useless otherwise).
+        if self._console and self.state["app_url"] and self.pairing.is_open:
+            mins = max(1, round(self.pairing.status()["left"] / 60))
+            print(f"\n  Pairing is open for {mins} min. Code:  {code[:3]} {code[3:]}\n", flush=True)
 
     def restart(self) -> None:
         """Restart the servers (e.g. after changing ports in the console)."""
@@ -224,8 +226,13 @@ class PadDock:
         print(f"  First-time setup:    {s['setup_url']}   (scan the QR code below)")
         print(f"  Listening on:        {', '.join(hosts)}")
         print(f"  PC console:          {console_url(s['setup_port'])}")
-        print(f"\n  Pairing code:  {s['code'][:3]} {s['code'][3:]}"
-              + ("   ← enter this on your device" if len(self.devices) == 0 else "   (for adding another device)"))
+        st = self.pairing.status()
+        if st["open"]:
+            print(f"\n  Pairing code:  {s['code'][:3]} {s['code'][3:]}   ← enter this on your device"
+                  f" (works for {max(1, round(st['left'] / 60))} min)")
+        else:
+            print("\n  To pair a device: in the PC console press “Pair a device”, or choose")
+            print("  “Show pairing code” from the tray icon. A code works for 2 minutes.")
         print()
         _print_qr(s["setup_url"])
         print("  Press Ctrl+C to stop.\n", flush=True)

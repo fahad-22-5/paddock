@@ -181,8 +181,8 @@ html[data-theme^="windows11"] .item.dragging > .card, html[data-theme^="windows1
 
 /* ---------- pairing screen ---------- */
 html[data-theme^="windows11"] .pair-card h1 { font: 600 28px/36px var(--display); letter-spacing: 0; }
-html[data-theme^="windows11"] .pair-card img { border-radius: var(--radius); box-shadow: var(--shadow-flyout); }
-html[data-theme^="windows11"] .code-input { font-family: var(--mono); }
+html[data-theme^="windows11"] .pair-card .pair-logo { border-radius: var(--radius); box-shadow: var(--shadow-flyout); }
+html[data-theme^="windows11"] .code-cell { font-family: var(--mono); }
 
 /* ==========================================================================
    Widgets
@@ -335,3 +335,11 @@ html[data-theme^="windows11"] .tb-hint { border-radius: var(--radius-sm); backgr
   box-shadow: var(--shadow-flyout); }
 html[data-theme^="windows11"] .tb-hint.go { color: var(--text); border-color: var(--accent); }
 @media (hover: hover) { html[data-theme^="windows11"] .tb-strip .tb-win:hover, html[data-theme^="windows11"] .tb-menu .tb-mi:hover { background: var(--subtle-hover); } }
+
+/* Tab switchers (Text widget, processes popup, keyboard drawer), toggles, keyboard keys */
+html[data-theme^="windows11"] .w-text .tx-tabs, html[data-theme^="windows11"] .procs .seg, html[data-theme^="windows11"] .kbd .kb-tabs { border-radius: var(--radius-sm); background: var(--control); border: 1px solid var(--stroke); }
+html[data-theme^="windows11"] .w-text .tx-tabs button, html[data-theme^="windows11"] .procs .seg button, html[data-theme^="windows11"] .kbd .kb-tabs button { border-radius: var(--radius-sm); font-weight: 400; }
+html[data-theme^="windows11"] .w-text .tx-tabs button[aria-selected="true"], html[data-theme^="windows11"] .procs .seg button[aria-pressed="true"], html[data-theme^="windows11"] .kbd .kb-tabs button[aria-selected="true"] { background: var(--layer); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+html[data-theme^="windows11"] .kbd .kb-mods button { border-radius: var(--radius-sm); font-weight: 400; }
+html[data-theme^="windows11"] .tile.toggle .sub { font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+html[data-theme^="windows11"] .tile.toggle.on { background: var(--accent-soft); }

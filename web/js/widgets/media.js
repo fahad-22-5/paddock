@@ -2,6 +2,7 @@
 import { h, css, icon, onTap, fmtTime } from '../core/dom.js';
 import { sheet } from '../core/ui.js';
 import { Slider } from '../ui/slider.js';
+import { openMixer } from '../app/mixer.js';
 
 css(`
 .w-media { display: flex; align-items: center; gap: clamp(14px, 4cqi, 28px); padding: clamp(14px, 4cqmin, 26px); isolation: isolate; }
@@ -43,12 +44,21 @@ css(`
   .w-media .seek { margin-top: 8px; }
 }
 @container card (width < 340px) { .w-media .art { display: none; } }
+.w-media .bottom { display: flex; flex-direction: column; gap: clamp(4px, 1.6cqb, 12px); }
+.w-media .vol { display: flex; align-items: center; gap: 6px; }
+.w-media .vol .slider { flex: 1; }
+.w-media .vol .vbtn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 50%; background: transparent; color: var(--text-2); }
+.w-media .vol .vbtn.on { color: var(--danger); }
+/* Short, wide card: volume on the same line as the controls. Very short: just the buttons. */
+@container card (height < 260px) and (aspect-ratio >= 1.15) { .w-media .bottom { flex-direction: row; align-items: center; } .w-media .vol { flex: 1; min-width: 150px; } }
+@container card (height < 170px) { .w-media .vol .slider { display: none; } .w-media .vol { flex: none; min-width: 0; } }
 `);
 
 export default {
   type: 'media',
-  title: 'Now playing',
-  description: 'Media controls for Spotify, browsers and more',
+  group: 'Audio & media',
+  title: 'Now playing & volume',
+  description: 'Media controls, volume, and a mixer for each app',
   icon: 'music',
   sizes: [[4, 2], [5, 2], [3, 2], [5, 4], [4, 3], [3, 4], [6, 2], [8, 2]],
   mount(card, ctx) {
@@ -68,9 +78,23 @@ export default {
     const play = h('button', { class: 'btn icon play', 'aria-label': 'Play or pause' }, icon('play'));
     const next = h('button', { class: 'btn icon', 'aria-label': 'Next' }, icon('next'));
 
+    // Volume: mute, the master level, and the mixer (per-app levels) in a popup.
+    const vol = new Slider({ thin: true, ariaLabel: 'Volume', onInput: (v) => ctx.call('volume', 'set_master', { level: v }).catch(ctx.toastError) });
+    const muteBtn = h('button', { class: 'btn icon vbtn', 'aria-label': 'Mute' }, icon('volume'));
+    const mixBtn = h('button', { class: 'btn icon vbtn', 'aria-label': 'Volume mixer' }, icon('mixer'));
+    let muted = false;
+    const paintMute = () => {
+      muteBtn.classList.toggle('on', muted);
+      muteBtn.replaceChildren(icon(muted ? 'mute' : vol.value < 0.35 ? 'volume-low' : 'volume'));
+      muteBtn.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');
+    };
+    onTap(muteBtn, () => { muted = !muted; paintMute(); ctx.call('volume', 'set_mute', { muted }).catch(ctx.toastError); });
+    onTap(mixBtn, () => openMixer(ctx.conn));
+
     card.append(bg, art, h('div', { class: 'info' }, src, title, artist, album,
       h('div', { class: 'seek' }, seek.el, h('div', { class: 'times' }, tNow, tEnd)),
-      h('div', { class: 'ctrls' }, prev, play, next)));
+      h('div', { class: 'bottom' }, h('div', { class: 'ctrls' }, prev, play, next),
+        h('div', { class: 'vol' }, muteBtn, vol.el, mixBtn))));
 
     let state = null, basePos = 0, baseAt = 0, raf = 0, lastIcon = '';
     const cmd = (act) => ctx.call('media', act).catch(ctx.toastError);
@@ -135,6 +159,12 @@ export default {
       basePos = s.position || 0;
       baseAt = performance.now();
       render();
+    });
+    ctx.subscribe('volume', (s) => {
+      if (!vol.dragging) vol.set(s.level);
+      muted = !!s.muted;
+      paintMute();
+      vol.setDisabled(!!s.fixed);
     });
     ctx.subscribe('media_art', (a) => {
       const url = a?.src ? `url("${a.src}")` : '';

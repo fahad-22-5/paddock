@@ -15,7 +15,10 @@ export const TYPES = {
   keys: { label: 'Keyboard shortcut', icon: 'keyboard', group: 'keys' },
   text: { label: 'Text snippet', icon: 'text', group: 'keys' },
   steps: { label: 'Macro', icon: 'bolt', group: 'keys' },
+  toggle: { label: 'On/off', icon: 'power', group: 'keys' },
 };
+
+export const TOGGLE_SOURCES = { remembered: 'Remembered', mic: 'Microphone mute', speaker: 'Speaker mute', capslock: 'Caps Lock', numlock: 'Num Lock' };
 
 export const isIconPath = (s) => typeof s === 'string' && /\.(ico|png|jpe?g|exe|dll)$/i.test(s);
 
@@ -29,6 +32,7 @@ export function detail(a) {
     case 'keys': return a.keys;
     case 'text': return (a.text || '').split('\n')[0];
     case 'steps': return `${a.steps?.length || 0} steps`;
+    case 'toggle': return a.source && a.source !== 'remembered' ? TOGGLE_SOURCES[a.source] : (a.on ? detail(a.on) : '');
     default: return '';
   }
 }

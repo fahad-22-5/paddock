@@ -49,7 +49,7 @@ def build_icon(get_state: Callable[[], dict], on_quit: Callable[[], None]):
     menu = pystray.Menu(
         pystray.MenuItem(lambda item: f"PadDock · {get_state()['app_url']}", None, enabled=False),
         pystray.MenuItem("Open PadDock console", lambda: webbrowser.open(console_url(get_state()["setup_port"])), default=True),
-        pystray.MenuItem("Show pairing code", lambda: webbrowser.open(local_setup() + "/local/pairing")),
+        pystray.MenuItem("Show pairing code", lambda: webbrowser.open(local_setup() + "/local/pairing?open=1")),
         pystray.MenuItem("Open device setup page", lambda: webbrowser.open(local_setup() + "/")),
         pystray.MenuItem("Start at login", toggle_autostart, checked=lambda item: autostart.is_enabled()),
         pystray.Menu.SEPARATOR,

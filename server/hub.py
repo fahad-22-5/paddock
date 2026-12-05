@@ -22,6 +22,8 @@ import logging
 from collections import defaultdict
 from typing import Any
 
+from starlette.websockets import WebSocketDisconnect
+
 log = logging.getLogger("paddock.hub")
 
 ALWAYS_SUBSCRIBED = {"config"}
@@ -54,12 +56,16 @@ class Client:
             pass
 
     async def sender(self) -> None:
-        while True:
-            text = await self.queue.get()
-            if text is None:
-                await self.ws.close(code=getattr(self, "close_code", 1000))
-                return
-            await self.ws.send_text(text)
+        try:
+            while True:
+                text = await self.queue.get()
+                if text is None:
+                    await self.ws.close(code=getattr(self, "close_code", 1000))
+                    return
+                await self.ws.send_text(text)
+        except (RuntimeError, OSError, WebSocketDisconnect):
+            # The socket closed under us (the device left mid-send); nothing more to send.
+            self.closed = True
 
 
 class Hub:

@@ -217,6 +217,16 @@ textarea.field { resize: none; line-height: 1.45; }
 .tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity 200ms; }
 .tab[aria-selected="true"] .dot { opacity: 1; }
 .tabbar .tools { display: flex; gap: 6px; align-items: center; }
+/* (selector weighted to win over themes' general .tabbar .btn styling) */
+.tabbar .tools .edit-done.btn { display: none; min-height: 44px; padding: 0 14px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink, white); gap: 6px; }
+html[data-edit] .tabbar .tools .edit-done.btn { display: inline-flex; }
+.tab .ti { display: none; }
+@container tabbar (width < 760px) {
+  .tab:not([aria-selected="true"]) .tl { display: none; }
+  .tab:not([aria-selected="true"]) .ti { display: inline; }
+  .tab:not([aria-selected="true"]) { padding: 0 12px; min-width: 44px; justify-content: center; }
+  .tab:not([aria-selected="true"]) .dot { display: none; }
+}
 .tabbar .btn { min-height: 48px; min-width: 52px; border-radius: 14px; background: transparent; }
 .tabbar .btn[aria-pressed="true"] { background: var(--accent); color: white; }
 .conn-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); margin: 0 8px; box-shadow: 0 0 10px currentColor; color: var(--ok); transition: background 300ms; }
@@ -448,26 +458,59 @@ button.list-row:active { background: var(--surface-2); }
 .slider.thin::before { content: ""; position: absolute; inset: -22px 0; } /* big touch area */
 .slider.disabled { opacity: 0.4; pointer-events: none; }
 
-/* ---------- pairing screen ---------- */
+/* ---------- first run: add to Home Screen, pair, all set ---------- */
 .pair {
   min-height: 100dvh;
   display: grid; place-items: center;
-  padding: calc(var(--safe-t) + 24px) 20px calc(var(--safe-b) + 24px);
+  padding: calc(var(--safe-t) + 28px) 20px calc(var(--safe-b) + 28px);
   overflow-y: auto;
 }
-.pair-card { width: min(480px, 100%); display: flex; flex-direction: column; gap: 18px; text-align: center; }
-.pair-card img { width: 96px; height: 96px; margin: 0 auto; border-radius: 22px; box-shadow: 0 16px 50px color-mix(in oklab, var(--accent) 50%, transparent); }
-.pair-card h1 { margin: 0; font-size: 34px; letter-spacing: -0.02em; }
-.pair-card p { margin: 0; color: var(--text-2); }
-.code-input {
-  font: 700 44px/1 var(--mono);
-  letter-spacing: 0.4em;
-  text-align: center;
-  padding: 18px 0 18px 0.4em;
-  min-height: 88px;
+.pair [hidden] { display: none !important; }
+.pair-card { width: min(500px, 100%); display: flex; flex-direction: column; gap: 16px; text-align: center; animation: pair-in 320ms var(--ease); }
+@keyframes pair-in { from { opacity: 0; transform: translateY(10px); } }
+.pair-logo { width: 88px; height: 88px; margin: 0 auto 4px; border-radius: 21px; box-shadow: 0 16px 50px color-mix(in oklab, var(--accent) 50%, transparent); }
+.pair-card h1 { margin: 0; font-size: 32px; line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+.pair-card p { margin: 0; color: var(--text-2); text-wrap: pretty; }
+.pair-card .pair-step { margin-bottom: -8px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text); }
+.pair-how { list-style: none; margin: 4px 0 0; padding: 4px 16px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pair-how li { display: flex; align-items: center; gap: 14px; padding: 12px 0; color: var(--text-2); }
+.pair-how li + li { border-top: 1px solid var(--border); }
+.pair-how b { color: var(--text); }
+.pair-how-ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--surface-2); color: var(--accent-text); }
+.pair-how-ic svg.i { width: 22px; height: 22px; }
+.pair-how-ic img.pair-logo { width: 40px; height: 40px; margin: 0; border-radius: 10px; box-shadow: none; }
+.pair-card .pair-link { min-height: 44px; border: 0; background: none; color: var(--text-3); font-weight: 600; }
+.code-boxes { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.code-cell {
+  height: 72px; display: grid; place-items: center;
+  border: 2px solid var(--border); border-radius: 16px; background: var(--surface);
+  font: 700 34px/1 var(--mono); color: var(--text);
+  transition: border-color 120ms, background 120ms;
 }
-.pair-card .error { color: var(--danger); min-height: 1.4em; font-weight: 600; }
+.code-cell:nth-child(3) { margin-right: 10px; }
+.code-cell.filled { background: var(--surface-2); }
+.code-cell.cur { border-color: var(--accent); }
+/* The real input sits on top, invisible: typing, pasting and iOS code autofill all work. */
+.code-real { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 16px; color: transparent; background: transparent; caret-color: transparent; }
+.pair-card .error { color: var(--danger); font-weight: 600; }
+.pair-card .error:empty { display: none; }
 .pair-card .hint { font-size: 14px; color: var(--text-3); }
+.pair-help { text-align: left; font-size: 15px; }
+.pair-help summary { list-style: none; text-align: center; color: var(--accent-text); font-weight: 600; cursor: pointer; }
+.pair-help summary::-webkit-details-marker { display: none; }
+.pair-help p { margin-top: 8px; font-size: 15px; }
+.pair-label { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; text-align: left; font-size: 14px; font-weight: 600; color: var(--text-2); }
+.pair-card .pair-name-hint { margin-top: -8px; text-align: left; }
+.pair-actions { display: flex; gap: 10px; }
+.pair-actions .btn { flex: 1; }
+.pair-done { width: 88px; height: 88px; margin: 0 auto 4px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in oklab, var(--ok) 18%, transparent); color: var(--ok); }
+.pair-done svg.i { width: 46px; height: 46px; stroke-width: 2.6; }
+.pair-card .pair-ok-text { color: var(--ok); font-weight: 600; }
+@media (max-height: 720px) {
+  .pair-logo, .pair-done { width: 64px; height: 64px; }
+  .pair-card h1 { font-size: 26px; }
+  .code-cell { height: 60px; font-size: 30px; }
+}
 
 /* View transitions: quick cross-fades for layout changes. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }

@@ -163,8 +163,8 @@ html[data-theme^="phosphor"] .item.dragging > .card, html[data-theme^="phosphor"
 
 /* ---------- pairing screen ---------- */
 html[data-theme^="phosphor"] .pair-card h1 { font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 30px; text-shadow: var(--glow-strong); }
-html[data-theme^="phosphor"] .pair-card img { border-radius: var(--radius); filter: var(--icon-tint); box-shadow: var(--glow); }
-html[data-theme^="phosphor"] .code-input { caret-color: var(--accent); text-shadow: var(--glow); }
+html[data-theme^="phosphor"] .pair-card .pair-logo { border-radius: var(--radius); filter: var(--icon-tint); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .code-cell { caret-color: var(--accent); text-shadow: var(--glow); }
 
 /* ==========================================================================
    Widgets
@@ -325,3 +325,14 @@ html[data-theme^="phosphor"] .tb-strip .tb-win.front .tb-snd { background: var(-
 html[data-theme^="phosphor"] .tb-hint { border-radius: var(--radius-sm); background: var(--bg); border-color: var(--line-2); color: var(--text-2); box-shadow: none;
   text-transform: uppercase; letter-spacing: .08em; font-size: 12px; font-weight: 500; }
 html[data-theme^="phosphor"] .tb-hint.go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: var(--glow); }
+
+/* Tab switchers (Text widget, processes popup, keyboard drawer), toggles, keyboard keys */
+html[data-theme^="phosphor"] .w-text .tx-tabs, html[data-theme^="phosphor"] .procs .seg, html[data-theme^="phosphor"] .kbd .kb-tabs { border-radius: var(--radius-sm); background: transparent; border: 1px solid var(--line-2); }
+html[data-theme^="phosphor"] .w-text .tx-tabs button, html[data-theme^="phosphor"] .procs .seg button, html[data-theme^="phosphor"] .kbd .kb-tabs button { border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-size: 12.5px; font-weight: 500; }
+html[data-theme^="phosphor"] .w-text .tx-tabs button[aria-selected="true"], html[data-theme^="phosphor"] .procs .seg button[aria-pressed="true"], html[data-theme^="phosphor"] .kbd .kb-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+html[data-theme^="phosphor"] .kbd .kb-mods button { border-radius: var(--radius-sm); text-transform: uppercase; letter-spacing: .06em; }
+html[data-theme^="phosphor"] .kbd .key { text-transform: uppercase; }
+html[data-theme^="phosphor"] .tile.toggle.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); box-shadow: var(--glow); }
+html[data-theme^="phosphor"] .tile.toggle.on .sub, html[data-theme^="phosphor"] .tile.toggle.on .label { color: var(--accent-ink); }
+html[data-theme^="phosphor"] .tile.toggle.on .art { filter: grayscale(1) brightness(0.2); background: transparent; }
+html[data-theme^="phosphor"] .mixer .row.hl { box-shadow: var(--glow-strong); }

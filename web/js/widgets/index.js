@@ -5,16 +5,16 @@ import { h } from '../core/dom.js';
 import { mountActionTile } from './action-tile.js';
 import clock from './clock.js';
 import system from './system.js';
-import notes from './notes.js';
-import clipboard from './clipboard.js';
 import media from './media.js';
-import volume from './volume.js';
 import power from './power.js';
 import touchpad from './touchpad.js';
+import text from './text.js';
 
-const ALL = [clock, media, volume, system, notes, clipboard, power, touchpad];
+const ALL = [clock, media, system, text, power, touchpad];
 
 /** Widgets this PC can run (some need a feature only Windows has). `modules`: the server's list. */
+export const WIDGET_GROUPS = ['Audio & media', 'This PC', 'Info', 'Input'];
+
 export const availableWidgets = (modules) => Object.values(WIDGETS).filter((w) => !w.requires || !modules || modules.includes(w.requires));
 
 export const WIDGETS = Object.fromEntries(ALL.map((w) => [w.type, w]));

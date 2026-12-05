@@ -12,12 +12,24 @@ export function openSettings(shell) {
   const { conn } = shell;
   const cleanups = [];
   sheet('Settings', (body, close) => {
-    // --- accent
-    const current = () => (shell.config.appearance?.accent || '#0a84ff').toLowerCase();
+    // --- look: this device's own theme and accent (the PC console can set them too)
+    const themeChips = h('div', { class: 'chips' });
+    const drawThemes = () => themeChips.replaceChildren(...Object.entries(THEME_NAMES).map(([id, name]) => {
+      const c = h('button', { class: 'chip', 'aria-pressed': String(currentTheme() === id) }, name);
+      onTap(c, async () => {
+        try { await conn.call('core', 'set_theme', { theme: id }); } catch (e) { toastError(e); }
+      });
+      return c;
+    }));
+    const onTheme = () => { drawThemes(); drawSwatches(); note.textContent = accentNote(currentTheme()); };
+    window.addEventListener('paddock-theme', onTheme);
+    cleanups.push(() => window.removeEventListener('paddock-theme', onTheme));
+
+    const current = () => (conn.device?.accent || shell.config.appearance?.accent || '#0a84ff').toLowerCase();
     const sw = h('div', { class: 'swatches' });
+    const note = h('small', { class: 'muted', style: { marginTop: '-8px' } }, accentNote(currentTheme()));
     const setAccent = async (c) => {
-      document.documentElement.style.setProperty('--accent', c);
-      shell.config.appearance = { ...shell.config.appearance, accent: c };
+      if (conn.device) conn.device.accent = c; // show it at once; the PC confirms
       shell.applyAppearance();
       drawSwatches();
       try { await conn.call('core', 'set_appearance', { accent: c }); } catch (e) { toastError(e); }
@@ -32,11 +44,10 @@ export function openSettings(shell) {
         return b;
       }), h('label', { class: 'swatch swatch-custom', 'aria-pressed': String(!SWATCHES.includes(current())), title: 'Custom' }, custom));
     };
+    drawThemes();
     drawSwatches();
-    body.append(h('div', { class: 'section-label' }, 'Accent colour'), sw);
-    if (accentNote(currentTheme())) {
-      body.append(h('small', { class: 'muted', style: { marginTop: '-8px' } }, accentNote(currentTheme())));
-    }
+    body.append(h('div', { class: 'section-label' }, 'Theme (this device)'), themeChips,
+      h('div', { class: 'section-label' }, 'Accent colour (this device)'), sw, note);
 
     // --- display
     const awake = h('input', { type: 'checkbox', class: 'switch', checked: wakeLockWanted() });
@@ -51,9 +62,6 @@ export function openSettings(shell) {
     awake.addEventListener('change', () => setKeepAwake(awake.checked));
     body.append(h('div', { class: 'section-label' }, 'Display'),
       h('div', { class: 'list' },
-        h('div', { class: 'list-row' }, icon('settings'),
-          h('div', { class: 'grow' }, `Theme: ${THEME_NAMES[currentTheme()] || 'Classic'}`,
-            h('small', null, 'Each device can have its own. Change it in the PC console under Devices.'))),
         h('label', { class: 'list-row' }, icon('sun'), h('div', { class: 'grow' }, 'Keep screen on', awakeNote), awake),
         (conn.server?.modules || []).includes('windows') && taskbarRow()));
 
@@ -75,31 +83,13 @@ export function openSettings(shell) {
       ];
     }
 
-    // --- weather
+    // --- the PC's settings (shared by every device): shown here, changed in the PC console
     const w = shell.config.weather || {};
-    const place = h('input', { class: 'field', placeholder: 'City, e.g. Berlin', value: w.name || '', enterkeyhint: 'search' });
-    const placeBtn = h('button', { class: 'btn primary' }, 'Set');
-    const units = h('div', { class: 'chips' });
-    const drawUnits = (u) => units.replaceChildren(...[['celsius', '°C'], ['fahrenheit', '°F']].map(([k, l]) => {
-      const c = h('button', { class: 'chip', 'aria-pressed': String(u === k) }, l);
-      onTap(c, async () => { drawUnits(k); try { await conn.call('weather', 'set_units', { units: k }); } catch (e) { toastError(e); } });
-      return c;
-    }));
-    drawUnits(w.units || 'celsius');
-    const setPlace = async () => {
-      if (!place.value.trim()) return;
-      placeBtn.disabled = true;
-      try {
-        const r = await conn.call('weather', 'set_location', { query: place.value.trim() });
-        place.value = r.name;
-        toast(`Weather location: ${r.name}`);
-      } catch (e) { toastError(e); }
-      placeBtn.disabled = false;
-    };
-    onTap(placeBtn, setPlace);
-    place.addEventListener('keydown', (e) => { if (e.key === 'Enter') setPlace(); });
-    body.append(h('div', { class: 'section-label' }, 'Weather (Open-Meteo)'),
-      h('div', { style: { display: 'flex', gap: '10px' } }, place, placeBtn), units);
+    body.append(h('div', { class: 'section-label' }, 'This PC'),
+      h('div', { class: 'list' },
+        h('div', { class: 'list-row' }, icon('sun'),
+          h('div', { class: 'grow' }, `Weather: ${w.enabled === false ? 'off' : w.name || 'no city set'}`,
+            h('small', null, 'Shared by every device. Change the city and units in the PC console under Settings.')))));
 
     // --- devices
     const devList = h('div', { class: 'list' }, h('div', { class: 'list-row muted' }, 'Loading…'));

@@ -29,6 +29,11 @@ def public_config(data: dict) -> dict:
         pub["has_icon"] = icon_source(a) is not None
         if pub["has_icon"]:
             pub.pop("icon", None)  # a file path, not an emoji
+        if a.get("type") == "toggle":  # what the tile shows; what it runs stays on the PC
+            from .toggles import state_texts
+
+            pub["source"] = a.get("source", "remembered")
+            pub["off_text"], pub["on_text"] = state_texts(a)
         if a.get("type") in SAFE_DETAIL_TYPES:
             for k in ("keys", "text", "url"):
                 if k in a:
@@ -120,10 +125,22 @@ class CoreModule(Module):
 
     @action
     async def set_appearance(self, args, client):
-        accent = args.get("accent")
-        if not isinstance(accent, str) or not HEX_RE.match(accent):
+        """This device's own accent colour ("" = the PC's default)."""
+        accent = args.get("accent") or ""
+        if not isinstance(accent, str) or (accent and not HEX_RE.match(accent)):
             raise ActionError("Accent must be a colour like #0a84ff.")
-        self.config.update(lambda d: d.setdefault("appearance", {}).__setitem__("accent", accent.lower()))
+        self.ctx.devices.set_accent(client.device.id, accent)
+        return True
+
+    @action
+    async def set_theme(self, args, client):
+        """This device's own theme (the PC console can set it too)."""
+        from .. import themes
+
+        theme = args.get("theme")
+        if theme not in themes.THEMES:
+            raise ActionError("Unknown theme.")
+        self.ctx.devices.set_theme(client.device.id, theme)
         return True
 
     @action

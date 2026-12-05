@@ -100,14 +100,20 @@ def create_app(ctx: Context, modules: list[Module]) -> FastAPI:
     app.state.require_device = require_device
 
     @app.get("/api/health")
-    async def health():
-        return {"ok": True, "app": "PadDock", "version": __version__}
+    async def health(request: Request):
+        # The setup page calls this to check the certificate is trusted: that's setup progress.
+        if request.client and request.client.host not in ("127.0.0.1", "::1"):
+            ctx.pairing.note("trusted")
+        # The PC's name is already on the setup page; the pairing screen shows it too.
+        return {"ok": True, "app": "PadDock", "version": __version__, "name": ctx.info.get("name", "")}
 
     @app.post("/api/pair")
     async def pair(body: PairRequest, request: Request):
         token, error = ctx.pairing.attempt(request.client.host, body.code, body.name, body.replace_token)
         if error:
-            raise HTTPException(status_code=403, detail=error)
+            taken = "already paired" in error
+            return JSONResponse({"detail": error, **({"suggest": ctx.devices.suggest_name(body.name)} if taken else {})},
+                                status_code=403)
         return {"token": token}
 
     @app.get("/api/me")

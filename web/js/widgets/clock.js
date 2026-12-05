@@ -40,6 +40,7 @@ export const wmo = (code, isDay = true) => {
 
 export default {
   type: 'clock',
+  group: 'Info',
   title: 'Clock & weather',
   description: 'Big clock, date and local weather',
   icon: 'clock',

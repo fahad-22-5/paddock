@@ -48,26 +48,6 @@
       ]
     },
     {
-      "id": "media",
-      "title": "Media",
-      "items": [
-        {
-          "id": "media-player",
-          "kind": "widget",
-          "type": "media",
-          "w": 5,
-          "h": 4
-        },
-        {
-          "id": "media-volume",
-          "kind": "widget",
-          "type": "volume",
-          "w": 3,
-          "h": 4
-        }
-      ]
-    },
-    {
       "id": "launcher",
       "title": "Launcher",
       "items": [
@@ -171,13 +151,6 @@
           "id": "t-signature",
           "kind": "action",
           "action": "signature"
-        },
-        {
-          "id": "m-clip",
-          "kind": "widget",
-          "type": "clipboard",
-          "w": 4,
-          "h": 2
         }
       ]
     },
@@ -188,21 +161,17 @@
         {
           "id": "desk-notes",
           "kind": "widget",
-          "type": "notes",
+          "type": "text",
           "w": 5,
-          "h": 4
+          "h": 4,
+          "options": {
+            "tab": "notes"
+          }
         },
         {
           "id": "desk-power",
           "kind": "widget",
           "type": "power",
-          "w": 3,
-          "h": 2
-        },
-        {
-          "id": "desk-clip",
-          "kind": "widget",
-          "type": "clipboard",
           "w": 3,
           "h": 2
         }

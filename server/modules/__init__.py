@@ -9,6 +9,7 @@ from .core import CoreModule
 from .macros import MacrosModule
 from .notes import NotesModule
 from .system import SystemModule
+from .toggles import TogglesModule
 from .weather import WeatherModule
 
 if IS_MAC:
@@ -25,6 +26,7 @@ else:
     from .power import PowerModule
     from .touchpad import TouchpadModule
     from .volume import VolumeModule
+    from .processes import ProcessesModule
     from .windows import WindowsModule
 
 MODULES = [
@@ -40,6 +42,7 @@ MODULES = [
     ClipboardModule,
     PowerModule,
     TouchpadModule,
+    TogglesModule,
 ]
 if not IS_MAC:
-    MODULES.append(WindowsModule)  # the taskbar widget (Windows only for now)
+    MODULES += [WindowsModule, ProcessesModule]  # the taskbar and top processes (Windows only for now)

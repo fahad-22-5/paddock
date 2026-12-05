@@ -651,6 +651,61 @@ def close(hwnd: int) -> None:
         raise OSError("Windows didn't accept the close request.")
 
 
+# ---- processes ------------------------------------------------------------------------
+_ntq = None
+
+
+def process_snapshot() -> list[tuple[int, str, int, int]]:
+    """Every process in one system call, like Task Manager: (pid, program name, CPU time in
+    100 ns units, private working set in bytes). Asking per process is ~100x slower."""
+    global _ntq
+    import ctypes
+    from ctypes import wintypes as W
+
+    class UNICODE_STRING(ctypes.Structure):
+        _fields_ = [("Length", W.USHORT), ("MaximumLength", W.USHORT), ("Buffer", ctypes.c_void_p)]
+
+    class SPI(ctypes.Structure):  # SYSTEM_PROCESS_INFORMATION (the start of it)
+        _fields_ = [("NextEntryOffset", W.ULONG), ("NumberOfThreads", W.ULONG), ("WorkingSetPrivateSize", ctypes.c_longlong),
+                    ("HardFaultCount", W.ULONG), ("NumberOfThreadsHighWatermark", W.ULONG), ("CycleTime", ctypes.c_ulonglong),
+                    ("CreateTime", ctypes.c_longlong), ("UserTime", ctypes.c_longlong), ("KernelTime", ctypes.c_longlong),
+                    ("ImageName", UNICODE_STRING), ("BasePriority", W.LONG), ("UniqueProcessId", ctypes.c_void_p)]
+
+    if _ntq is None:
+        f = ctypes.WinDLL("ntdll").NtQuerySystemInformation
+        f.argtypes = [W.ULONG, ctypes.c_void_p, W.ULONG, ctypes.POINTER(W.ULONG)]
+        f.restype = ctypes.c_long
+        _ntq = f
+    size = 1 << 20
+    for _ in range(6):
+        buf = ctypes.create_string_buffer(size)
+        need = W.ULONG(0)
+        status = _ntq(5, buf, size, ctypes.byref(need))  # SystemProcessInformation
+        if status & 0xFFFFFFFF == 0xC0000004:  # STATUS_INFO_LENGTH_MISMATCH: grow and retry
+            size = max(size * 2, need.value + 65536)
+            continue
+        if status != 0:
+            raise OSError(f"NtQuerySystemInformation failed ({status & 0xFFFFFFFF:#x})")
+        break
+    else:
+        raise OSError("Process list kept growing")
+    out, offset, base = [], 0, ctypes.addressof(buf)
+    while True:
+        spi = SPI.from_address(base + offset)
+        pid = spi.UniqueProcessId or 0
+        name = ctypes.wstring_at(spi.ImageName.Buffer, spi.ImageName.Length // 2) if spi.ImageName.Buffer else ("System Idle Process" if pid == 0 else "")
+        out.append((int(pid), name, spi.UserTime + spi.KernelTime, max(0, spi.WorkingSetPrivateSize)))
+        if not spi.NextEntryOffset:
+            break
+        offset += spi.NextEntryOffset
+    return out
+
+
+def process_path(pid: int) -> str:
+    """A process's program file ("" if Windows won't say, e.g. for protected processes)."""
+    return _exe(_load(), pid)
+
+
 def set_dpi_aware() -> None:
     """Use real pixels (per-monitor DPI awareness), so window positions are exact on scaled
     displays. Call once at startup, before any window is created."""

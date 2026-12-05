@@ -6,6 +6,7 @@
 // Shown when the PC supports it (Windows) and this device hasn't turned it off in Settings.
 import { css, h, icon, storage } from '../core/dom.js';
 import { confirmDialog, toast, toastError } from '../core/ui.js';
+import { openMixer } from './mixer.js';
 
 export const TASKBAR_PREF = 'paddock.taskbar';
 const HOLD_MS = 450;
@@ -258,6 +259,11 @@ export class Taskbar {
     for (const [k, b] of this.buttons) if (!seen.has(k)) { b.el.remove(); this.buttons.delete(k); }
     this.el.hidden = !this.wanted || this.list.length === 0;
     if (this.menu && !seen.has(itemKey(this.menu.b.it))) this.closeMenu();
+    // The gestures are invisible, so explain them once, the first time the icons show up.
+    if (this.list.length && !storage.get('paddock.hint.taskbar', false)) {
+      storage.set('paddock.hint.taskbar', true);
+      toast('The icons are the PC’s windows: tap to switch · swipe up to maximise, down to minimise · hold for more', { duration: 8000 });
+    }
     requestAnimationFrame(() => this.updateFits());
   }
 
@@ -297,6 +303,7 @@ export class Taskbar {
           item('snap-right', 'Snap right', () => this.call('snap', { ...id, side: 'right' })),
           it.audio ? item(it.audio === 'muted' ? 'volume' : 'mute', it.audio === 'muted' ? `Unmute ${it.app}` : `Mute ${it.app}`,
             () => this.call('mute', { ...id, muted: it.audio !== 'muted' })) : null,
+          it.audio ? item('mixer', 'Volume…', () => openMixer(this.conn, { highlight: it.exe })) : null,
           pinItem,
           h('div', { class: 'tb-sep' }),
           item('close', 'Close window', async () => {

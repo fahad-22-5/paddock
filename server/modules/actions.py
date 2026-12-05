@@ -81,7 +81,7 @@ class ActionsModule(Module):
         if fn is None:
             raise ActionError(f"Unknown action type “{a.get('type')}” in config.json.")
         self.log.info("%s runs action %r", client.device.name, aid)
-        await fn(a)
+        await fn({**a, "_id": aid})  # a toggle keeps its state under its id
         return True
 
     @action

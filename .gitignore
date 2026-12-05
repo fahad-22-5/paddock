@@ -10,3 +10,6 @@ data/
 # Build output
 build/
 dist/
+
+# Backups of your settings
+config.before-merge.json

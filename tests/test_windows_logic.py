@@ -114,6 +114,25 @@ def test_bar_order_pins_first_then_others():
     assert items[1]["key"] == "pin:p2" and items[1]["app"] == "Spotify"
 
 
+# ---- top processes ----------------------------------------------------------------
+def test_processes_group_like_task_manager():
+    from server.modules.processes import group_processes, top
+
+    rows = [{"exe": "chrome.exe", "name": "chrome.exe", "cpu": 5.0, "mem": 300},
+            {"exe": "chrome.exe", "name": "chrome.exe", "cpu": 2.5, "mem": 200},
+            {"exe": "svchost.exe", "name": "svchost.exe", "cpu": 1.0, "mem": 50},
+            {"exe": "python.exe", "name": "python.exe", "cpu": 9.0, "mem": 10},
+            {"exe": "paddock.exe", "name": "PadDock.exe", "cpu": 0.5, "mem": 90},
+            {"exe": "system idle process", "name": "System Idle Process", "cpu": 80.0, "mem": 0}]
+    groups = {g["key"]: g for g in group_processes(rows, own_exe="python.exe")}
+    assert "system idle process" not in groups
+    assert groups["chrome.exe"]["count"] == 2 and groups["chrome.exe"]["cpu"] == 7.5 and groups["chrome.exe"]["mem"] == 500
+    assert groups["svchost.exe"]["protected"] and groups["paddock.exe"]["protected"]
+    assert groups["python.exe"]["protected"]  # PadDock's own process when run from source
+    assert not groups["chrome.exe"]["protected"]
+    assert [g["key"] for g in top(list(groups.values()), "mem", 2)] == ["chrome.exe", "paddock.exe"]
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

@@ -69,7 +69,11 @@ export function startPolling(onLive) {
       const r = await api('GET', '/rev');
       onLive?.(r, null);
       const editing = document.querySelector('dialog[open]');
-      if (store.data && (r.rev !== store.data.rev || r.devices !== store.data.devices.length) && !editing) await store.load();
+      const moved = JSON.stringify(r.setup) !== JSON.stringify(store.data?.setup); // a new device got further in setup
+      // Pairing opened, closed, locked or got a new code (on the PC, the tray, or a device paired).
+      const pairing = r.pairing_code !== store.data?.pairing_code || r.pairing?.open !== store.data?.pairing?.open
+        || r.pairing?.locked !== store.data?.pairing?.locked;
+      if (store.data && (r.rev !== store.data.rev || r.devices !== store.data.devices.length || moved || pairing) && !editing) await store.load();
     } catch (e) {
       onLive?.(null, e);
     } finally {

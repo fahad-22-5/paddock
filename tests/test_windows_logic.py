@@ -133,6 +133,46 @@ def test_processes_group_like_task_manager():
     assert [g["key"] for g in top(list(groups.values()), "mem", 2)] == ["chrome.exe", "paddock.exe"]
 
 
+def test_listing_windows_survives_a_window_that_never_answers():
+    """A hidden window of our own whose thread stopped handling messages (as Tk left behind
+    after a file picker) used to hang the window list, and with it the dock's taskbar."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+    import threading
+    from ctypes import wintypes as W
+
+    from server import win32
+
+    u = ctypes.WinDLL("user32")
+    u.CreateWindowExW.restype = W.HWND
+    u.CreateWindowExW.argtypes = [W.DWORD, W.LPCWSTR, W.LPCWSTR, W.DWORD, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                  ctypes.c_int, W.HWND, W.HMENU, W.HINSTANCE, W.LPVOID]
+    u.DestroyWindow.argtypes = [W.HWND]
+    made, release = threading.Event(), threading.Event()
+
+    def stuck():
+        hwnd = u.CreateWindowExW(0, "STATIC", "PadDock hang test", 0, 0, 0, 10, 10, None, None, None, None)  # hidden
+        made.set()
+        release.wait(60)  # holds the window but never handles a message
+        u.DestroyWindow(hwnd)
+
+    threading.Thread(target=stuck, daemon=True).start()
+    assert made.wait(5)
+    out, done = {}, threading.Event()
+
+    def lister():
+        out["wins"] = win32.list_windows()
+        out["one"] = win32.window_info(out["wins"][0]["id"]) if out["wins"] else None
+        done.set()
+
+    threading.Thread(target=lister, daemon=True).start()
+    finished = done.wait(10)
+    release.set()
+    assert finished, "listing windows hung on a window that doesn't answer"
+    assert not any(w["title"] == "PadDock hang test" for w in out["wins"])
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

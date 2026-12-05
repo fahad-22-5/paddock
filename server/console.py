@@ -172,11 +172,28 @@ _pick_lock = threading.Lock()
 
 
 def _pick(kind: str, initial: str | None) -> str | None:
+    if not _pick_lock.acquire(blocking=False):
+        raise ActionError("A file picker is already open on the PC.")
+    try:
+        # Tk on a thread of its own that ends with the picker. Tk leaves hidden windows on
+        # the thread that ran it; on a reused worker thread nobody answers their messages,
+        # which hangs any other code that sends them one.
+        result: dict = {}
+        t = threading.Thread(target=_pick_on_this_thread, args=(kind, initial, result), name="paddock-picker", daemon=True)
+        t.start()
+        t.join()
+        if "error" in result:
+            raise result["error"]
+        return result.get("path")
+    finally:
+        _pick_lock.release()
+
+
+def _pick_on_this_thread(kind: str, initial: str | None, result: dict) -> None:
     import tkinter as tk
     from tkinter import filedialog
 
-    if not _pick_lock.acquire(blocking=False):
-        raise ActionError("A file picker is already open on the PC.")
+    root = None
     try:
         root = tk.Tk()
         root.withdraw()
@@ -193,10 +210,15 @@ def _pick(kind: str, initial: str | None) -> str | None:
         else:
             path = filedialog.askopenfilename(parent=root, initialdir=initialdir, title="Choose a program or file",
                                               filetypes=[("Programs", "*.exe *.lnk *.bat *.cmd"), ("All files", "*.*")])
-        root.destroy()
-        return os.path.normpath(path) if path else None
+        result["path"] = os.path.normpath(path) if path else None
+    except Exception as e:  # noqa: BLE001 - handed back to the caller's thread
+        result["error"] = e
     finally:
-        _pick_lock.release()
+        if root is not None:
+            try:
+                root.destroy()
+            except Exception:
+                pass
 
 
 # ---- installed apps (Start menu) ------------------------------------------

@@ -23,6 +23,7 @@ from .. import win32
 from .base import ActionError, Module, action
 
 POLL_SECONDS = 0.8
+SAMPLE_TIMEOUT = 10  # a window that never answers mustn't freeze the bar for good
 PLAYING_HOLD = 2.5  # seconds a window keeps its "playing" badge through short silences
 # Friendlier names than some programs give themselves.
 NICE_NAMES = {"explorer.exe": "File Explorer"}
@@ -125,12 +126,15 @@ class WindowsModule(Module):
                 await self.hub.wait_for_subscribers("windows")
                 last = None
             try:
-                data = await asyncio.to_thread(self._sample)
+                data = await asyncio.wait_for(asyncio.to_thread(self._sample), SAMPLE_TIMEOUT)
                 if data != last:
                     self.hub.publish("windows", data)
                     last = data
             except asyncio.CancelledError:
                 raise
+            except asyncio.TimeoutError:
+                # The stuck call keeps its thread; the next look runs on another one.
+                self.log.warning("Listing windows took over %d s (a window isn't responding); trying again", SAMPLE_TIMEOUT)
             except Exception:
                 self.log.exception("Listing windows failed")
                 await asyncio.sleep(3)

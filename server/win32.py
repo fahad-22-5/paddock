@@ -163,8 +163,9 @@ def _load():
         api.ENUMPROC = ctypes.WINFUNCTYPE(W.BOOL, W.HWND, W.LPARAM)
         api.EnumWindows = sig(u.EnumWindows, W.BOOL, api.ENUMPROC, W.LPARAM)
         api.EnumChildWindows = sig(u.EnumChildWindows, W.BOOL, W.HWND, api.ENUMPROC, W.LPARAM)
-        api.GetWindowTextLengthW = sig(u.GetWindowTextLengthW, ctypes.c_int, W.HWND)
-        api.GetWindowTextW = sig(u.GetWindowTextW, ctypes.c_int, W.HWND, W.LPWSTR, ctypes.c_int)
+        # Not GetWindowText: for a window of our own process that sends it a message and waits,
+        # forever if that window's thread isn't handling messages. This only reads the title.
+        api.InternalGetWindowText = sig(u.InternalGetWindowText, ctypes.c_int, W.HWND, W.LPWSTR, ctypes.c_int)
         api.GetClassNameW = sig(u.GetClassNameW, ctypes.c_int, W.HWND, W.LPWSTR, ctypes.c_int)
         api.IsWindow = sig(u.IsWindow, W.BOOL, W.HWND)
         api.IsWindowVisible = sig(u.IsWindowVisible, W.BOOL, W.HWND)
@@ -205,9 +206,8 @@ def _text(a, fn, hwnd, n=512) -> str:
 def _raw(a, hwnd) -> RawWindow:
     cloaked = a.ct.c_int(0)
     a.DwmGetWindowAttribute(hwnd, DWMWA_CLOAKED, a.ct.byref(cloaked), a.ct.sizeof(cloaked))
-    n = a.GetWindowTextLengthW(hwnd)
     return RawWindow(
-        hwnd=hwnd, title=_text(a, a.GetWindowTextW, hwnd, n + 1) if n else "", cls=_text(a, a.GetClassNameW, hwnd, 256),
+        hwnd=hwnd, title=_text(a, a.InternalGetWindowText, hwnd, 512), cls=_text(a, a.GetClassNameW, hwnd, 256),
         visible=bool(a.IsWindowVisible(hwnd)), owner=a.GetWindow(hwnd, 4) or 0,  # GW_OWNER
         exstyle=a.GetWindowLong(hwnd, GWL_EXSTYLE) & 0xFFFFFFFF, cloaked=bool(cloaked.value))
 
@@ -534,9 +534,12 @@ def list_windows() -> list[dict]:
     for gone in set(_app_ids) - set(hwnds):
         _app_ids.pop(gone, None)
     front = a.GetForegroundWindow()
+    me = os.getpid()
     out = []
     for hwnd in hwnds:
         try:
+            if _pid(a, hwnd) == me:
+                continue  # PadDock's own (hidden) windows, such as a file picker's
             raw = _raw(a, hwnd)
             if is_switchable(raw):
                 out.append(_describe(a, raw, front))
@@ -549,7 +552,7 @@ def window_info(hwnd: int) -> dict | None:
     """The window if it is still an open app window, else None (so a device can only act
     on windows the switcher lists: never the taskbar, the desktop or hidden windows)."""
     a = _load()
-    if not isinstance(hwnd, int) or hwnd <= 0 or not a.IsWindow(hwnd):
+    if not isinstance(hwnd, int) or hwnd <= 0 or not a.IsWindow(hwnd) or _pid(a, hwnd) == os.getpid():
         return None
     raw = _raw(a, hwnd)
     return _describe(a, raw, a.GetForegroundWindow()) if is_switchable(raw) else None

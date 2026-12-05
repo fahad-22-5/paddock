@@ -7,6 +7,7 @@ The Win32 functions are loaded on first use.
 """
 from __future__ import annotations
 
+import ntpath
 import os
 import struct
 import threading
@@ -124,7 +125,8 @@ def taskbar_items(pins: list[dict], wins: list[dict]) -> list[dict]:
 
 
 def fallback_name(exe_path: str) -> str:
-    stem = os.path.splitext(os.path.basename(exe_path or ""))[0]
+    # Always a Windows path (ntpath), so this also works in the tests on other systems.
+    stem = ntpath.splitext(ntpath.basename(exe_path or ""))[0]
     return stem[:1].upper() + stem[1:] if stem else "App"
 
 
